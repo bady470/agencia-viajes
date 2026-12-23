@@ -82,6 +82,23 @@ class AplicacionCompletaTest {
     }
 
     @Test
+    void entregaLaPaginaEnLasRutasDeAngular() throws Exception {
+        for (String path : List.of("/", "/panel", "/panel/viajes/1", "/viaje/1", "/reserva/VM-ABCD2345")) {
+            HttpResponse<String> page = page(path);
+            assertThat(page.statusCode()).as(path).isEqualTo(200);
+            assertThat(page.body()).as(path).contains("Pagina de prueba");
+        }
+        assertThat(page("/prueba.js").headers().firstValue("Cache-Control").orElse("")).contains("immutable");
+        assertThat(page("/api/v1/no-existe").statusCode()).isEqualTo(401);
+        assertThat(page("/api/otra").statusCode()).isEqualTo(401);
+    }
+
+    private HttpResponse<String> page(String path) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).build(),
+            HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
     void sinSesionSoloSeVeLoPublico() throws Exception {
         for (String path : List.of("/trips", "/parcels", "/users", "/trips/accounts", "/boarding-points")) {
             assertThat(call("GET", path, null).status()).as(path).isEqualTo(401);

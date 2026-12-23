@@ -47,5 +47,13 @@ HTTPS (Caddy o nginx), porque viajan claves y cédulas.
 Para crear ayudantes hay que llenar los datos `MAIL_*`: su clave les llega por correo. Si la administradora olvida la
 suya, por ahora hay que cambiarla en la base de datos.
 
+### Muestra en Render
+
+`render.yaml` crea el servicio y la base en el plan gratis. Sirve para mostrarlo, no para reservas reales: la base se
+vence a los 30 días y no tiene copias. En ese plan tampoco salen correos por los puertos 465 y 587; para crear ayudantes
+hay que usar un proveedor que acepte el 2525 y llenar `MAIL_*` en Render.
+
+### Copias
+
 Copia de seguridad, que conviene programar a diario:
 `docker compose -f infra/docker/compose.yaml exec -T postgres pg_dump -U viajes viajes > copia.sql`

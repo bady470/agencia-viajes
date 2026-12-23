@@ -38,7 +38,9 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.PUT, "/api/v1/trips/*", "/api/v1/boarding-points/*").hasRole(ADMIN)
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/**").hasRole(ADMIN)
                 // Lo demas, el administrador y sus ayudantes
-                .anyRequest().hasAnyRole(ADMIN, "ASSISTANT"))
+                .requestMatchers("/api/**").hasAnyRole(ADMIN, "ASSISTANT")
+                // Fuera de /api solo hay archivos de la pagina
+                .anyRequest().permitAll())
             .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(sessions)))
             .build();
     }

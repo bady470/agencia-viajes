@@ -1,0 +1,39 @@
+# Blueprint de Render. Plan gratis: es una muestra, NO para reservas reales.
+# La base gratis se vence a los 30 dias, no tiene copias y el servicio se duerme a los 15 minutos sin visitas.
+# Para uso real: plan 0.5c-512mb en el servicio y 0.1c-256mb en la base.
+services:
+  - type: web
+    name: viajes-marta-cotera
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    # Solo publica si pasan las pruebas de GitHub.
+    autoDeployTrigger: checksPass
+    healthCheckPath: /
+    envVars:
+      - key: DB_HOST
+        fromDatabase: {name: viajes-marta-cotera-db, property: host}
+      - key: DB_PORT
+        fromDatabase: {name: viajes-marta-cotera-db, property: port}
+      - key: DB_NAME
+        fromDatabase: {name: viajes-marta-cotera-db, property: database}
+      - key: DB_USERNAME
+        fromDatabase: {name: viajes-marta-cotera-db, property: user}
+      - key: DB_PASSWORD
+        fromDatabase: {name: viajes-marta-cotera-db, property: password}
+      - key: JWT_SECRET
+        generateValue: true
+      # Render los pide al crear el servicio. La clave, de 10 caracteres o mas.
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: viajes-marta-cotera-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: "18"
+    # Nadie se conecta desde afuera, solo el servicio.
+    ipAllowList: []

@@ -26,3 +26,26 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
+
+  # La imagen que publica Render, con sus mismos limites de memoria.
+  imagen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t viajes .
+      - name: Arrancarla y abrirla
+        run: |
+          docker network create red
+          docker run -d --name db --network red -e POSTGRES_PASSWORD=prueba -e POSTGRES_DB=viajes postgres:18-alpine
+          docker run -d --name app --network red -m 512m -p 10000:10000 -e PORT=10000 -e DB_HOST=db -e DB_PORT=5432 \
+            -e DB_NAME=viajes -e DB_USERNAME=postgres -e DB_PASSWORD=prueba -e JWT_SECRET="$(openssl rand -base64 32)" \
+            -e ADMIN_USERNAME=marta -e ADMIN_PASSWORD=solo-para-esta-prueba --restart on-failure viajes
+          curl -sS --retry 60 --retry-delay 2 --retry-all-errors -f localhost:10000/api/v1/public/trips
+          curl -sSf localhost:10000/panel | grep -q "<app-root>"
+          JS=$(curl -sSf localhost:10000/ | grep -oE 'main-[A-Za-z0-9_-]+\.js' | head -1)
+          curl -sSfo /dev/null "localhost:10000/$JS"
+          curl -sSf -H 'Content-Type: application/json' -d '{"username":"marta","password":"solo-para-esta-prueba"}' \
+            -o /dev/null localhost:10000/api/v1/auth/login
+          docker stats --no-stream app
+      - if: failure()
+        run: docker logs app
