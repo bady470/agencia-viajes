@@ -27,9 +27,10 @@ dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; paddin
   div { display: grid; } div:last-child { text-align: right; }
   strong { font: 700 1.6rem/1.1 var(--titulos); color: var(--rosa); }
 }
-.medio { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  div { display: grid; min-width: 0; }
-  strong { font-size: 1.15rem; overflow-wrap: anywhere; }
-}
-figure { margin: 0; text-align: center; img { width: min(280px, 100%); border: 1px solid var(--borde); border-radius: 12px; } }
+.medios { display: grid; gap: 16px; align-items: center; }
+.medio { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dato { display: block; font-size: 1.15rem; overflow-wrap: anywhere; }
+/* En el celular van primero los datos: el QR sirve mas para guardarlo que para escanearlo. */
+.medios app-qr { order: 1; }
+@media (min-width: 640px) { .medios app-qr { order: 0; } .medios:has(app-qr) { grid-template-columns: 220px minmax(0, 1fr); } }
 .pagar { min-height: 58px; font-size: 1.15rem; }

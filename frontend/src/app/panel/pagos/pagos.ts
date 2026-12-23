@@ -4,14 +4,16 @@ import { FormsModule } from '@angular/forms';
 import { DatosPago, DatosPagoApi, DatosPagoPublicos } from '../../shared/datos-pago.api';
 import { Icono } from '../../shared/icono/icono';
 import { Operacion } from '../../shared/operacion';
+import { Qr } from '../../shared/qr/qr';
 
 @Component({
   selector: 'app-pagos',
-  imports: [FormsModule, Icono],
+  imports: [FormsModule, Icono, Qr],
   template: `
     <div class="pila">
       <div><h1>Datos de pago</h1><p class="suave">El cliente los ve al reservar. Llena solo los que uses.</p></div>
       @if (cargado()) {
+        <div class="dos">
         <form class="tarjeta pila" (ngSubmit)="guardar()">
           <div class="campos">
             <label class="campo">Nequi<input name="nequi" type="tel" [(ngModel)]="datos.nequi" maxlength="15" placeholder="300 123 4567" autocomplete="off"></label>
@@ -25,18 +27,19 @@ import { Operacion } from '../../shared/operacion';
         </form>
         <section class="tarjeta pila">
           <h2>Código QR</h2>
-          @if (qr(); as version) { <img [src]="api.urlQr(version)" alt="Tu código QR actual"> } @else { <p class="suave">Sube la captura del QR de tu banco o de Nequi.</p> }
+          @if (qr(); as version) { <app-qr [url]="api.urlQr(version)" /> } @else { <p class="suave">Sube la captura del QR de tu banco o de Nequi.</p> }
           @if (opQr.error()) { <p class="error" role="alert">{{ opQr.error() }}</p> }
           <div class="acciones">
             <label class="boton claro archivo"><app-icono nombre="qr" />{{ qr() ? 'Cambiar el QR' : 'Subir el QR' }}<input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="opQr.ocupada()" (change)="subir($any($event.target))"></label>
             @if (qr()) { <button type="button" class="boton peligro" [disabled]="opQr.ocupada()" (click)="quitar()">Quitar el QR</button> }
           </div>
         </section>
+        </div>
       } @else if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
     </div>
   `,
   styles: `
-    img { width: min(240px, 100%); border: 1px solid var(--borde); border-radius: 12px; }
+    app-qr { justify-items: start; }
     .archivo { position: relative; cursor: pointer; }
     .archivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .archivo:focus-within { outline: 3px solid var(--azul); outline-offset: 2px; }

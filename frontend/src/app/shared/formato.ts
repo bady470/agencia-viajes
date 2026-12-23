@@ -13,6 +13,15 @@ export function fechaCorta(fecha: string): string {
   return comoFecha(fecha).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
+export function diaSemana(fecha: string): string {
+  return comoFecha(fecha).toLocaleDateString('es-CO', { weekday: 'long' });
+}
+
+/** El mes en tres letras. */
+export function mes(fecha: string): string {
+  return comoFecha(fecha).toLocaleDateString('es-CO', { month: 'short' }).replace('.', '');
+}
+
 export function hora(valor: string | null): string {
   if (!valor) {
     return '';

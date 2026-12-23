@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -25,20 +26,23 @@ const PASOS: { estado: EstadoEncomienda; nombre: string; plural: string; accion:
         <h1>Encomiendas</h1>
         <button type="button" class="boton" (click)="editando.set('nueva')"><app-icono nombre="mas" />Nueva</button>
       </div>
+      <div class="filtros">
       <div class="pestanas" role="group" aria-label="Estado">
         @for (p of pasos; track p.estado) {
           <button type="button" [attr.aria-pressed]="estado() === p.estado" (click)="estado.set(p.estado)">{{ p.plural }} ({{ cuantas(p.estado) }})</button>
         }
       </div>
       <label class="buscar"><app-icono nombre="buscar" /><input type="search" aria-label="Buscar por nombre, guía o contenido" placeholder="Nombre, guía o contenido" (input)="texto.set($any($event.target).value)"></label>
+      </div>
       @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+      <div class="rejilla">
       @for (e of visibles(); track e.id) {
         <article class="tarjeta pila junta">
           <div class="cabecera">
             <h2>{{ e.description }}</h2>
             <span class="etiqueta" [class.bien]="e.paid" [class.ojo]="!e.paid">{{ e.paid ? 'Pagada' : 'Por pagar' }} {{ pesos(e.price) }}</span>
           </div>
-          <p>De {{ e.senderName }} para {{ e.recipientName }}, {{ e.destination }}</p>
+          <dl><div><dt>Envía</dt><dd>{{ e.senderName }}</dd></div><div><dt>Recibe</dt><dd>{{ e.recipientName }}</dd></div><div><dt>Destino</dt><dd>{{ e.destination }}</dd></div></dl>
           <p class="suave">Guía {{ e.trackingCode }}{{ e.departureDate ? '. Camión del ' + fechaCorta(e.departureDate) : '' }}{{ e.weightKg ? '. ' + e.weightKg + ' kg' : '' }}{{ e.paidTo ? '. Recibió el pago ' + e.paidTo : '' }}</p>
           <div class="acciones">
             @if (siguiente(e); as s) { <button type="button" class="boton" [disabled]="op.ocupada()" (click)="aplicar(api.cambiarEstado(e.id, s.estado))"><app-icono [nombre]="s.estado === 'IN_TRANSIT' ? 'camion' : 'listo'" />{{ s.accion }}</button> }
@@ -50,10 +54,11 @@ const PASOS: { estado: EstadoEncomienda; nombre: string; plural: string; accion:
           </div>
         </article>
       } @empty {
-        @if (cargado()) { <p class="vacio">{{ texto() ? 'Nada coincide con la búsqueda.' : 'No hay encomiendas aquí.' }}</p> }
+        @if (cargado()) { <p class="vacio"><app-icono nombre="paquete" [lado]="28" />{{ texto() ? 'Nada coincide con la búsqueda.' : 'No hay encomiendas aquí.' }}</p> }
       }
+      </div>
     </div>
-    @if (editando(); as e) { <app-formulario-encomienda [encomienda]="e === 'nueva' ? undefined : e" (cerrar)="editando.set(null)" (guardada)="cargar()" /> }
+    @if (editando(); as e) { <app-formulario-encomienda [encomienda]="e === 'nueva' ? undefined : e" (cerrar)="editando.set(null)" (guardada)="recargar()" /> }
     @if (quitando(); as e) {
       <app-hoja titulo="¿Quitar el pago?" (cerrar)="quitando.set(null)">
         <div class="pila"><p>La guía {{ e.trackingCode }} vuelve a quedar por pagar: {{ pesos(e.price) }}.</p>
@@ -62,6 +67,14 @@ const PASOS: { estado: EstadoEncomienda; nombre: string; plural: string; accion:
     }
   `,
   styles: `
+    .filtros { display: grid; gap: 12px; }
+    @media (min-width: 1100px) { .filtros { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+    article { align-content: start; }
+    article .acciones { align-self: end; margin-top: 4px; }
+    dl { display: grid; gap: 4px; margin: 0; }
+    dl div { display: grid; grid-template-columns: 72px 1fr; }
+    dt { color: var(--suave); }
+    dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
     .buscar { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #a9acbd; border-radius: 10px; background: #fff; }
     .buscar:focus-within { outline: 3px solid var(--azul); outline-offset: 2px; }
     .buscar input { flex: 1; min-width: 0; min-height: 46px; border: 0; background: none; outline: none; font-size: 16px; }
@@ -78,7 +91,7 @@ export class Encomiendas {
   protected readonly cargado = signal(false);
   protected readonly estado = signal<EstadoEncomienda>('RECEIVED');
   protected readonly texto = signal('');
-  protected readonly editando = signal<Encomienda | 'nueva' | null>(null);
+  protected readonly editando = signal<Encomienda | 'nueva' | null>(inject(ActivatedRoute).snapshot.queryParamMap.has('nuevo') ? 'nueva' : null);
   protected readonly quitando = signal<Encomienda | null>(null);
   /** Al buscar se mira en todos los estados: quien pregunta por su guia no sabe en cual va. */
   protected readonly visibles = computed(() => {
@@ -92,11 +105,14 @@ export class Encomiendas {
     this.cargar();
   }
 
-  protected cargar(): void {
+  protected recargar(): void {
+    this.editando.set(null);
+    this.cargar();
+  }
+
+  private cargar(): void {
     this.op.hacer(this.api.listar(), (lista) => {
       this.lista.set(lista);
-      this.editando.set(null);
-      this.quitando.set(null);
       this.cargado.set(true);
     });
   }

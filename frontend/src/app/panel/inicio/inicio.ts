@@ -52,7 +52,7 @@ export class InicioPanel {
     return this.porCobrar().filter((r) => simple(`${r.code} ${r.name} ${r.phone}`).includes(texto));
   });
   protected readonly deuda = computed(() => this.porCobrar().reduce((s, r) => s + r.total, 0));
-  protected readonly sinEntregar = computed(() => this.encomiendas().filter((e) => e.status !== 'DELIVERED').length);
+  protected readonly sinEntregar = computed(() => this.encomiendas().filter((e) => e.status !== 'DELIVERED'));
   protected readonly recibidoHoy = computed(
     () =>
       this.pagos().filter((p) => !p.released && hoy(new Date(p.paidAt)) === this.dia).reduce((s, p) => s + p.amount, 0) +

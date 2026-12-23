@@ -16,14 +16,16 @@ import { PuntoRecogida, RecogidasApi } from './data/recogidas.api';
         <button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Agregar punto</button>
       </div>
       @if (op.error() && !abierta()) { <p class="error" role="alert">{{ op.error() }}</p> }
+      <div class="rejilla">
       @for (p of puntos(); track p.id) {
         <div class="tarjeta cabecera">
           <div class="con-icono"><app-icono nombre="lugar" [lado]="24" /><div><h2>{{ p.name }}</h2><p class="suave">{{ p.detail }}</p></div></div>
           <button type="button" class="boton claro" [attr.aria-label]="'Cambiar ' + p.name" (click)="abrir(p)"><app-icono nombre="editar" />Cambiar</button>
         </div>
       } @empty {
-        @if (cargado()) { <p class="vacio">Todavía no hay puntos. Mientras no agregues uno, al cliente no se le pregunta.</p> }
+        @if (cargado()) { <p class="vacio"><app-icono nombre="lugar" [lado]="28" />Todavía no hay puntos. Mientras no agregues uno, al cliente no se le pregunta.</p> }
       }
+      </div>
     </div>
     @if (abierta()) {
       <app-hoja [titulo]="punto ? 'Cambiar el punto' : 'Nuevo punto de recogida'" (cerrar)="abierta.set(false)">

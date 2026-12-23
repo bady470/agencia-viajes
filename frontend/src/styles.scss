@@ -50,13 +50,30 @@ button:disabled { opacity: .55; cursor: default; }
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .pila.junta { gap: 8px; }
+/* Tarjetas en tantas columnas como quepan. */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; }
+/* Lo principal a la izquierda y el resumen a la derecha, cuando hay ancho. */
+.dos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1100px) { .dos { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 20px; } }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;
+  > * { display: grid; align-content: space-between; gap: 6px; padding: 16px; border: 1px solid var(--borde); border-radius: 14px; background: #fff; color: inherit; text-decoration: none; }
+  strong { font: 700 2rem/1 var(--titulos); color: var(--azul); }
+  .bien { border-color: var(--verde); background: var(--verde); color: #fff; strong { color: inherit; } }
+  .ojo { border-color: var(--ambar-claro); background: var(--ambar-claro); color: var(--ambar); strong { color: inherit; } }
+}
+.ocupacion { display: flex; height: 10px; overflow: hidden; border-radius: 5px; background: #e6e7ef;
+  i { background: var(--verde); }
+  .debe { background: #e0951f; }
+}
 .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 16px; }
 .cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
 .con-icono { display: flex; align-items: center; gap: 8px; }
 .suave { color: var(--suave); font-size: .92rem; }
 .error { color: var(--rojo); font-weight: 600; }
 .listo { color: var(--verde); font-weight: 600; }
-.vacio { padding: 32px 0; text-align: center; color: var(--suave); }
+.vacio { display: grid; grid-column: 1 / -1; justify-items: center; gap: 10px; padding: 40px 16px; text-align: center; color: var(--suave);
+  app-icono { padding: 14px; border-radius: 50%; background: var(--rosa-claro); color: var(--rosa); }
+}
 
 .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .campo {

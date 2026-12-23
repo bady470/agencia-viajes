@@ -35,10 +35,8 @@ interface Movimiento {
           <p class="recibido"><span>Has recibido</span><strong>{{ pesos(total(movimientos())) }}</strong></p>
           <p class="pendiente"><span>Te deben, de todas las fechas</span><strong>{{ pesos(deuda()) }}</strong></p>
         </div>
-        <dl class="tarjeta">
-          @for (m of medios(); track m.nombre) { <div><dt>{{ m.nombre }}</dt><dd>{{ pesos(m.valor) }}</dd></div> }
-        </dl>
         @if (liberados()) { <p class="error">Aparte recibiste {{ pesos(liberados()) }} de puestos que después liberaste. No están en el total: revisa si hay que devolverlos.</p> }
+        <div class="dos">
         <section class="tarjeta">
           <h2>Pagos recibidos</h2>
           <ul>
@@ -47,6 +45,13 @@ interface Movimiento {
             } @empty { <li class="suave">No hay pagos en estas fechas.</li> }
           </ul>
           @if (movimientos().length > visibles()) { <button type="button" class="enlace" (click)="visibles.set(visibles() + 50)">Ver más pagos</button> }
+        </section>
+        <div class="pila">
+        <section class="tarjeta pila">
+          <h2>Cómo te pagaron</h2>
+          <dl>
+            @for (m of medios(); track m.nombre) { <div><dt>{{ m.nombre }}</dt><dd>{{ pesos(m.valor) }}</dd></div> }
+          </dl>
         </section>
         <section class="tarjeta">
           <h2>Cuánto deja cada viaje</h2>
@@ -59,10 +64,13 @@ interface Movimiento {
             </tbody>
           </table></div>
         </section>
+        </div>
+        </div>
       }
     </div>
   `,
   styles: `
+    .pestanas { width: min(520px, 100%); }
     .totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .totales p { display: grid; align-content: space-between; gap: 6px; padding: 16px; border-radius: 14px; }
     .totales strong { font: 700 2.1rem/1 var(--titulos); }

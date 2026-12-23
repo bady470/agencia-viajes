@@ -16,6 +16,12 @@
       </div>
     </div>
 
+    <div class="cifras no-imprimir">
+      <div><span>Libres</span><strong>{{ v.trip.seatCount - v.trip.seatsSold }}</strong></div>
+      <div [class.ojo]="v.trip.seatsSold > v.trip.seatsPaid"><span>Por pagar</span><strong>{{ v.trip.seatsSold - v.trip.seatsPaid }}</strong></div>
+      <div [class.bien]="v.trip.seatsPaid"><span>Pagados</span><strong>{{ v.trip.seatsPaid }}</strong></div>
+    </div>
+
     <div class="pestanas no-imprimir" role="group" aria-label="Qué ver del viaje">
       <button type="button" [attr.aria-pressed]="vista() === 'puestos'" (click)="vista.set('puestos')">Puestos</button>
       <button type="button" [attr.aria-pressed]="vista() === 'pasajeros'" (click)="vista.set('pasajeros')">Pasajeros ({{ v.trip.seatsSold }})</button>
@@ -27,7 +33,15 @@
         <app-bus [puestos]="puestos()" [escogidos]="escogidos()" [leyenda]="['libre', 'por-pagar', 'pagado']" (tocar)="tocar($event)" />
         <section class="panel" aria-live="polite" [class.abierto]="escogidos().length">
           @if (!escogidos().length) {
-            <p class="suave">Toca uno o varios puestos para reservarlos, cobrarlos o ver de quién son.</p>
+            <h2>Escoge puestos en el bus</h2>
+            <p class="suave">Toca uno o varios para reservarlos, cobrarlos o ver de quién son.</p>
+            @if (v.reservations.length) {
+              <ul class="ocupados">
+                @for (r of v.reservations; track r.id) {
+                  <li><button type="button" (click)="verEnElBus(r)"><b>{{ r.seat }}</b><span>{{ r.name }}</span><span class="etiqueta" [class.bien]="r.payment" [class.ojo]="!r.payment">{{ r.payment ? 'Pagado' : 'Por pagar' }}</span></button></li>
+                }
+              </ul>
+            }
           } @else {
             <div class="cabecera">
               <h2>{{ escogidos().length === 1 ? 'Puesto' : 'Puestos' }} {{ escogidos().join(', ') }}</h2>
@@ -86,7 +100,7 @@
               </tbody>
             </table>
           </div>
-        } @else { <p class="vacio">Todavía no hay pasajeros.</p> }
+        } @else { <p class="vacio"><app-icono nombre="usuarios" [lado]="28" />Todavía no hay pasajeros.</p> }
       </div>
     }
 

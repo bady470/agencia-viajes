@@ -47,23 +47,22 @@
           <app-hoja [titulo]="'Pagar ' + pesos(r.total)" (cerrar)="pagando.set(false)">
             <div class="pila">
               <p>Haz el pago desde Nequi o tu banco con cualquiera de estos datos.</p>
-              @if (p.holder) { <p>A nombre de <strong>{{ p.holder }}</strong></p> }
-              @for (m of [{ nombre: 'Nequi', valor: p.nequi }, { nombre: 'Llave', valor: p.key }]; track m.nombre) {
-                @if (m.valor) {
-                  <div class="medio">
-                    <div><span class="suave">{{ m.nombre }}</span><strong>{{ m.valor }}</strong></div>
-                    <button type="button" class="boton claro" [attr.aria-label]="'Copiar ' + m.nombre" (click)="copiar(m.valor)">
-                      <app-icono [nombre]="copiado() === m.valor ? 'listo' : 'copiar'" />{{ copiado() === m.valor ? 'Copiado' : 'Copiar' }}
-                    </button>
-                  </div>
-                }
-              }
-              @if (p.qrVersion; as version) {
-                <figure>
-                  <img [src]="pagos.urlQr(version)" alt="Código QR para pagar">
-                  <figcaption><a class="enlace" [href]="pagos.urlQr(version)" download="qr-viajes-marta-cotera"><app-icono nombre="qr" />Guardar el QR en el celular</a></figcaption>
-                </figure>
-              }
+              <div class="medios">
+                @if (p.qrVersion; as version) { <app-qr [url]="pagos.urlQr(version)" [descargable]="true" /> }
+                <div class="pila">
+                  @if (p.holder) { <div><span class="suave">A nombre de</span><strong class="dato">{{ p.holder }}</strong></div> }
+                  @for (m of [{ nombre: 'Nequi', valor: p.nequi }, { nombre: 'Llave', valor: p.key }]; track m.nombre) {
+                    @if (m.valor) {
+                      <div class="medio">
+                        <div><span class="suave">{{ m.nombre }}</span><strong class="dato">{{ m.valor }}</strong></div>
+                        <button type="button" class="boton claro" [attr.aria-label]="'Copiar ' + m.nombre" (click)="copiar(m.valor)">
+                          <app-icono [nombre]="copiado() === m.valor ? 'listo' : 'copiar'" />{{ copiado() === m.valor ? 'Copiado' : 'Copiar' }}
+                        </button>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
               <a class="boton whatsapp ancho" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Ya pagué, enviar comprobante</a>
             </div>
           </app-hoja>

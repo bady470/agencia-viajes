@@ -2,7 +2,7 @@
 nav { position: fixed; inset: auto 0 0; z-index: 5; display: flex; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--borde); }
 nav a, nav button { display: grid; justify-items: center; gap: 2px; flex: 1; min-height: 54px; padding: 6px 2px; border: 0; border-radius: 10px; background: none; color: var(--suave); font-size: .82rem; font-weight: 600; text-decoration: none; }
 nav .activa { color: var(--rosa); background: var(--rosa-claro); }
-.marca, .ajustes { display: none; }
+.marca, .ajustes, .quien { display: none; }
 main { max-width: 980px; margin: auto; padding: 18px 16px 90px; }
 
 @media (min-width: 860px) {
@@ -14,8 +14,10 @@ main { max-width: 980px; margin: auto; padding: 18px 16px 90px; }
   nav a:hover, nav button:hover { background: rgb(255 255 255 / 10%); }
   nav .activa { background: #fff; color: var(--rosa); }
   .marca { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: #fff; font: 700 1.4rem/1 var(--titulos); }
+  .grupo { padding: 0 12px 4px; color: #aab0dc; font-size: .85rem; }
+  .quien { display: block; margin-top: auto; padding: 14px 12px 0; color: #aab0dc; font-size: .88rem; }
   .mas { display: none !important; }
   .ajustes { display: grid; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 20%); }
-  main { width: 100%; padding: 28px 28px 40px; }
+  main { width: 100%; max-width: 1480px; margin: 0; padding: 32px clamp(24px, 3vw, 48px) 48px; }
 }
 @media print { :host { display: block; } main { padding: 0; } }

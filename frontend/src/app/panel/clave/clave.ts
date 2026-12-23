@@ -25,7 +25,12 @@ import { Operacion } from '../../shared/operacion';
       </form>
     </main>
   `,
-  styles: `main { max-width: 420px; margin: auto; padding: 40px 16px; }`
+  styles: `
+    :host { display: block; min-height: 100dvh; padding: clamp(28px, 9dvh, 88px) 16px 32px; background: linear-gradient(var(--azul) 0 340px, var(--fondo) 340px); }
+    main { width: min(440px, 100%); margin: 0 auto; }
+    h1, .suave { color: #fff; }
+    form { padding: 24px; box-shadow: 0 14px 40px rgb(8 10 40 / 20%); }
+  `
 })
 export class Clave {
   private readonly auth = inject(AuthService);

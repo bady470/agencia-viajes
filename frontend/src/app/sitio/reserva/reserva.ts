@@ -8,13 +8,14 @@ import { fechaLarga, hora, pesos } from '../../shared/formato';
 import { Hoja } from '../../shared/hoja/hoja';
 import { Icono } from '../../shared/icono/icono';
 import { Operacion } from '../../shared/operacion';
+import { Qr } from '../../shared/qr/qr';
 import { enlaceWhatsapp } from '../../shared/whatsapp';
 import { Pasos } from '../pasos/pasos';
 import { ReservaCliente, SitioApi } from '../data/sitio.api';
 
 @Component({
   selector: 'app-ver-reserva',
-  imports: [DatePipe, Hoja, Icono, Pasos, RouterLink],
+  imports: [DatePipe, Hoja, Icono, Pasos, Qr, RouterLink],
   templateUrl: './reserva.html',
   styleUrl: './reserva.scss'
 })

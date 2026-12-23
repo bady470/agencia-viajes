@@ -1,5 +1,11 @@
 <div class="pila">
-  <div><h1>Inicio</h1><p class="suave dia">{{ fechaLarga(dia) }}</p></div>
+  <div class="cabecera">
+    <div><h1>Hola, {{ auth.sesion()?.name }}</h1><p class="suave dia">{{ fechaLarga(dia) }}</p></div>
+    <div class="acciones">
+      @if (auth.esAdmin()) { <a class="boton" routerLink="/panel/viajes" [queryParams]="{ nuevo: 1 }"><app-icono nombre="mas" />Nuevo viaje</a> }
+      <a class="boton claro" routerLink="/panel/encomiendas" [queryParams]="{ nuevo: 1 }"><app-icono nombre="paquete" />Nueva encomienda</a>
+    </div>
+  </div>
   @if (faltaPago()) {
     <a class="aviso" routerLink="/panel/pagos">
       <app-icono nombre="pago" [lado]="26" />
@@ -10,12 +16,12 @@
   @if (op.error() && !cobrando()) { <p class="error" role="alert">{{ op.error() }}</p> }
   @if (cargado()) {
     <div class="cifras">
-      @if (auth.esAdmin()) { <a class="hoy" routerLink="/panel/cuentas"><span>Recibido hoy</span><strong>{{ pesos(recibidoHoy()) }}</strong></a> }
-      <div class="debe"><span>Por cobrar en viajes</span><strong>{{ pesos(deuda()) }}</strong></div>
-      <a routerLink="/panel/encomiendas"><span>Encomiendas sin entregar</span><strong>{{ sinEntregar() }}</strong></a>
+      @if (auth.esAdmin()) { <a class="bien hoy" routerLink="/panel/cuentas"><span>Recibido hoy</span><strong>{{ pesos(recibidoHoy()) }}</strong></a> }
+      <div class="ojo"><span>Por cobrar en viajes</span><strong>{{ pesos(deuda()) }}</strong></div>
+      <a routerLink="/panel/encomiendas"><span>Encomiendas sin entregar</span><strong>{{ sinEntregar().length }}</strong></a>
     </div>
 
-    <div class="columnas">
+    <div class="dos">
       <section class="tarjeta pila">
         <h2>Por cobrar</h2>
         @if (porCobrar().length) {
@@ -32,10 +38,11 @@
                 @if (r.phone) { <a class="boton claro" [href]="recordar(r)" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Recordarle</a> }
               </div>
             </li>
-          } @empty { <li class="suave">{{ porCobrar().length ? 'Ninguna reserva coincide con lo que buscas.' : 'Nadie te debe puestos.' }}</li> }
+          } @empty { <li class="vacio"><app-icono [nombre]="porCobrar().length ? 'buscar' : 'listo'" [lado]="28" />{{ porCobrar().length ? 'Ninguna reserva coincide con lo que buscas.' : 'Estás al día: nadie te debe puestos.' }}</li> }
         </ul>
       </section>
 
+      <div class="pila">
       <section class="tarjeta pila">
         <h2>Próximas salidas</h2>
         <ul>
@@ -45,12 +52,25 @@
                 <div><strong>{{ v.date === dia ? 'Hoy' : fechaCorta(v.date) }}{{ v.time ? ', ' + hora(v.time) : '' }}</strong><p class="suave">{{ v.destination }}</p></div>
                 <span class="etiqueta">{{ v.seatsSold }} de {{ v.seatCount }}</span>
                 <app-icono nombre="seguir" />
+                <div class="ocupacion" aria-hidden="true"><i [style.width.%]="(v.seatsPaid * 100) / v.seatCount"></i><i class="debe" [style.width.%]="((v.seatsSold - v.seatsPaid) * 100) / v.seatCount"></i></div>
               </a>
             </li>
           } @empty { <li class="suave">No hay viajes programados.</li> }
         </ul>
         <a class="enlace" routerLink="/panel/viajes">Ver todos los viajes</a>
       </section>
+      @if (sinEntregar().length) {
+        <section class="tarjeta pila">
+          <h2>Encomiendas sin entregar</h2>
+          <ul>
+            @for (e of sinEntregar().slice(0, 4); track e.id) {
+              <li class="envio"><div><strong>{{ e.description }}</strong><p class="suave">{{ e.trackingCode }}, para {{ e.recipientName }}</p></div><span class="etiqueta" [class.ojo]="e.status === 'RECEIVED'">{{ e.status === 'RECEIVED' ? 'Por enviar' : 'En camión' }}</span></li>
+            }
+          </ul>
+          <a class="enlace" routerLink="/panel/encomiendas">Ver todas las encomiendas</a>
+        </section>
+      }
+      </div>
     </div>
   }
 </div>

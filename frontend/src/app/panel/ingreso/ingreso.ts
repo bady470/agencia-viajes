@@ -21,7 +21,12 @@ import { Operacion } from '../../shared/operacion';
       <a class="enlace" routerLink="/">Soy cliente, quiero reservar</a>
     </main>
   `,
-  styles: `main { max-width: 400px; margin: auto; padding: 48px 16px; justify-items: start; } form { width: 100%; }`
+  styles: `
+    :host { display: block; min-height: 100dvh; padding: clamp(28px, 9dvh, 88px) 16px 32px; background: linear-gradient(var(--azul) 0 340px, var(--fondo) 340px); }
+    main { width: min(420px, 100%); margin: 0 auto; justify-items: center; text-align: center; }
+    h1, .suave { color: #fff; }
+    form { width: 100%; padding: 24px; text-align: left; box-shadow: 0 14px 40px rgb(8 10 40 / 20%); }
+  `
 })
 export class Ingreso {
   private readonly auth = inject(AuthService);

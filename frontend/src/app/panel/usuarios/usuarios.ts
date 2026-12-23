@@ -19,10 +19,11 @@ import { Usuario, UsuariosApi } from './data/usuarios.api';
       <p class="suave">Un ayudante reserva puestos, registra encomiendas y marca pagos. No puede quitar pagos, liberar puestos, cambiar viajes ni ver los ingresos.</p>
       @if (aviso()) { <p class="listo" role="status">{{ aviso() }}</p> }
       @if (op.error() && !creando()) { <p class="error" role="alert">{{ op.error() }}</p> }
+      <div class="rejilla">
       @for (u of usuarios(); track u.id) {
         <article class="tarjeta pila junta">
           <div class="cabecera">
-            <div><h2>{{ u.name }}</h2>@if (u.role === 'ASSISTANT') { <p class="suave">{{ u.username }}</p> }</div>
+            <div class="persona"><b aria-hidden="true">{{ u.name.charAt(0) }}</b><div><h2>{{ u.name }}</h2>@if (u.role === 'ASSISTANT') { <p class="suave">{{ u.username }}</p> }</div></div>
             <span class="etiqueta" [class.bien]="u.active && !u.mustChangePassword" [class.ojo]="!u.active || u.mustChangePassword">{{ u.role === 'ADMIN' ? 'Administradora' : !u.active ? 'Desactivado' : u.mustChangePassword ? 'Falta que entre' : 'Ayudante' }}</span>
           </div>
           @if (u.role === 'ASSISTANT') {
@@ -33,6 +34,7 @@ import { Usuario, UsuariosApi } from './data/usuarios.api';
           }
         </article>
       }
+      </div>
     </div>
     @if (creando()) {
       <app-hoja titulo="Nuevo ayudante" (cerrar)="creando.set(false)">
@@ -44,6 +46,11 @@ import { Usuario, UsuariosApi } from './data/usuarios.api';
         </form>
       </app-hoja>
     }
+  `,
+  styles: `
+    article { align-content: start; }
+    .persona { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+    b { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--azul); color: #fff; font: 700 1.4rem/1 var(--titulos); text-transform: uppercase; }
   `
 })
 export class Usuarios {
