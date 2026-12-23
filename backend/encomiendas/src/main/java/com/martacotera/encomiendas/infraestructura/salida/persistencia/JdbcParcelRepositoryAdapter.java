@@ -43,6 +43,12 @@ public class JdbcParcelRepositoryAdapter implements ParcelRepositoryPort {
     }
 
     @Override
+    public Optional<Parcel> findByTrackingCode(String code) {
+        return jdbc.sql("SELECT * FROM encomiendas.tbl_encomiendas WHERE guia = :code").param("code", code)
+            .query(JdbcParcelRepositoryAdapter::parcel).optional();
+    }
+
+    @Override
     public void save(Parcel parcel) {
         ParcelDetails d = parcel.details();
         jdbc.sql("""

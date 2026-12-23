@@ -9,10 +9,13 @@ main { max-width: 980px; margin: auto; padding: 18px 16px 90px; }
   :host { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
   nav { position: sticky; top: 0; flex-direction: column; gap: 4px; height: 100dvh; padding: 16px 12px; border: 0; border-right: 1px solid var(--borde); overflow-y: auto; }
   nav a, nav button { display: flex; align-items: center; flex: none; gap: 12px; width: 100%; min-height: 46px; padding: 8px 12px; font-size: .98rem; text-align: left; }
-  nav a:hover, nav button:hover { background: var(--fondo); }
-  .marca { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--rosa); font-weight: 700; }
+  nav { background: var(--azul); }
+  nav a, nav button { color: #d5d8f0; }
+  nav a:hover, nav button:hover { background: rgb(255 255 255 / 10%); }
+  nav .activa { background: #fff; color: var(--rosa); }
+  .marca { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: #fff; font: 700 1.4rem/1 var(--titulos); }
   .mas { display: none !important; }
-  .ajustes { display: grid; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--borde); }
+  .ajustes { display: grid; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 20%); }
   main { width: 100%; padding: 28px 28px 40px; }
 }
 @media print { :host { display: block; } main { padding: 0; } }

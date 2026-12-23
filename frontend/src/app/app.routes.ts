@@ -16,7 +16,8 @@ export const routes: Routes = [
         loadComponent: () => import('./panel/marco/marco').then((m) => m.Marco),
         children: [
           // Va de primera: el grupo de la administradora, mas abajo, tambien coincide con la ruta vacia.
-          { path: '', pathMatch: 'full', redirectTo: 'viajes' },
+          { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+          { path: 'inicio', loadComponent: () => import('./panel/inicio/inicio').then((m) => m.InicioPanel) },
           { path: 'viajes', loadComponent: () => import('./panel/viajes/lista/lista').then((m) => m.ListaViajes) },
           { path: 'viajes/:id', loadComponent: () => import('./panel/viajes/detalle/detalle').then((m) => m.DetalleViaje) },
           { path: 'encomiendas', loadComponent: () => import('./panel/encomiendas/encomiendas').then((m) => m.Encomiendas) },

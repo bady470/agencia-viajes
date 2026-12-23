@@ -16,5 +16,7 @@ public interface ParcelRepositoryPort {
     /** Deja la encomienda apartada hasta que termine la transaccion. */
     Optional<Parcel> findByIdForUpdate(UUID id);
 
+    Optional<Parcel> findByTrackingCode(String code);
+
     void save(Parcel parcel);
 }

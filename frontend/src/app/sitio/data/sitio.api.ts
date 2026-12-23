@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 
 export interface ViajeAbierto {
   id: string;
@@ -40,6 +40,14 @@ export interface ReservaCliente {
   destination: string;
 }
 
+export interface Rastreo {
+  trackingCode: string;
+  status: 'RECEIVED' | 'IN_TRANSIT' | 'DELIVERED';
+  destination: string;
+  departureDate: string | null;
+  deliveredAt: string | null;
+}
+
 const CODIGOS = 'vmc.reservas';
 
 @Injectable({ providedIn: 'root' })
@@ -59,14 +67,23 @@ export class SitioApi {
     return this.http.get<PuntoRecogida[]>(`${this.url}/boarding-points`);
   }
 
-  reservar(viaje: string, seats: PuestoPedido[]): Observable<ReservaCliente> {
+  /** Si el negocio ya tiene correo configurado para mandar la reserva. */
+  enviaCorreo(): Observable<boolean> {
+    return this.http.get<{ email: boolean }>(`${this.url}/booking-options`).pipe(map((o) => o.email));
+  }
+
+  reservar(viaje: string, seats: PuestoPedido[], email: string): Observable<ReservaCliente> {
     return this.http
-      .post<ReservaCliente>(`${this.url}/trips/${viaje}/bookings`, { seats })
+      .post<ReservaCliente>(`${this.url}/trips/${viaje}/bookings`, { seats, email })
       .pipe(tap((r) => this.recordar(r.code)));
   }
 
   reserva(codigo: string): Observable<ReservaCliente> {
     return this.http.get<ReservaCliente>(`${this.url}/bookings/${encodeURIComponent(codigo)}`);
+  }
+
+  rastrear(guia: string): Observable<Rastreo> {
+    return this.http.get<Rastreo>(`${this.url}/parcels/${encodeURIComponent(guia)}`);
   }
 
   /** Las reservas hechas en este celular, para volver a encontrarlas sin anotar el codigo. */

@@ -44,7 +44,8 @@ En un servidor con Docker: copia `infra/docker/.env.example` como `.env`, lléna
 `docker compose -f infra/docker/compose.yaml up -d --build`. Queda en `127.0.0.1:8088`; delante debe ir un proxy con
 HTTPS (Caddy o nginx), porque viajan claves y cédulas.
 
-Para crear ayudantes hay que llenar los datos `MAIL_*`: su clave les llega por correo. Si la administradora olvida la
+Los datos `MAIL_*` sirven para mandar la clave a los ayudantes y la reserva a los clientes. Sin ellos no se pueden crear
+ayudantes ni se le pide el correo al cliente. Si la administradora olvida la
 suya, por ahora hay que cambiarla en la base de datos.
 
 ### Muestra en Render

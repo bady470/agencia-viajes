@@ -86,6 +86,30 @@ paths:
             "application/problem+json":
               schema:
                 $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/pending-bookings":
+    get:
+      summary: Reservas por cobrar
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PendingBooking"
+  "/api/v1/trips/payments":
+    get:
+      summary: Puestos ya pagados (solo administrador)
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReceivedPayment"
   "/api/v1/trips/{id}":
     parameters:
       - name: id
@@ -695,7 +719,7 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/SeatsRequest"
+              $ref: "#/components/schemas/CustomerBookingRequest"
       responses:
         "201":
           description: Listo
@@ -727,6 +751,22 @@ paths:
             "application/problem+json":
               schema:
                 $ref: "#/components/schemas/Problem"
+  "/api/v1/public/booking-options":
+    get:
+      summary: Que se le puede ofrecer al cliente al reservar
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: object
+                required:
+                  - email
+                properties:
+                  email:
+                    type: boolean
   "/api/v1/public/bookings/{code}":
     parameters:
       - name: code
@@ -757,6 +797,34 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    PendingBooking:
+      type: object
+      required: [code, tripId, date, destination, name, phone, seats, reservationIds, total, expiresAt]
+      properties:
+        code: {type: string}
+        tripId: {type: string, format: uuid}
+        date: {type: string, format: date}
+        destination: {type: string}
+        name: {type: string}
+        phone: {type: string}
+        seats: {type: array, items: {type: integer}}
+        reservationIds: {type: array, items: {type: string, format: uuid}}
+        total: {type: integer}
+        expiresAt: {type: [string, "null"], format: date-time}
+    ReceivedPayment:
+      type: object
+      required: [tripId, date, destination, seat, name, amount, method, paidAt, receivedBy, released]
+      properties:
+        tripId: {type: string, format: uuid}
+        date: {type: string, format: date}
+        destination: {type: string}
+        seat: {type: integer}
+        name: {type: string}
+        amount: {type: integer}
+        method: {type: string, enum: [CASH, TRANSFER]}
+        paidAt: {type: string, format: date-time}
+        receivedBy: {type: string}
+        released: {type: boolean}
     TripRequest:
       type: object
       required:
@@ -934,6 +1002,29 @@ components:
       required:
         - seats
       properties:
+        seats:
+          type: array
+          items:
+            type: object
+            properties:
+              seat:
+                type: integer
+              name:
+                type: string
+              document:
+                type: string
+              phone:
+                type: string
+              boardingPoint:
+                type: string
+    CustomerBookingRequest:
+      type: object
+      required:
+        - seats
+      properties:
+        email:
+          type: string
+          format: email
         seats:
           type: array
           items:

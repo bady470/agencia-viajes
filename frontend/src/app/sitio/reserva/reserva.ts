@@ -9,11 +9,12 @@ import { Hoja } from '../../shared/hoja/hoja';
 import { Icono } from '../../shared/icono/icono';
 import { Operacion } from '../../shared/operacion';
 import { enlaceWhatsapp } from '../../shared/whatsapp';
+import { Pasos } from '../pasos/pasos';
 import { ReservaCliente, SitioApi } from '../data/sitio.api';
 
 @Component({
   selector: 'app-ver-reserva',
-  imports: [DatePipe, Hoja, Icono, RouterLink],
+  imports: [DatePipe, Hoja, Icono, Pasos, RouterLink],
   templateUrl: './reserva.html',
   styleUrl: './reserva.scss'
 })
@@ -54,7 +55,16 @@ export class VerReserva implements OnInit {
     this.op.hacer(forkJoin([this.api.reserva(this.codigo()), this.pagos.ver()]), ([reserva, pago]) => {
       this.reserva.set(reserva);
       this.pago.set(pago);
+      // Recien reservada, pasa de una vez a pagar.
+      if (history.state?.pagar && reserva.status === 'PENDING' && tieneMedios(pago)) {
+        history.replaceState({ ...history.state, pagar: false }, '');
+        this.pagando.set(true);
+      }
     });
+  }
+
+  protected imprimir(): void {
+    window.print();
   }
 
   protected copiar(texto: string): void {

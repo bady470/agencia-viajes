@@ -1,7 +1,20 @@
-.barra { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 0 -16px; padding: 12px 16px; background: #fff; border-top: 1px solid var(--borde);
-  p { display: grid; flex: 1; }
-  .error { flex-basis: 100%; }
-  strong { font-size: 1.2rem; color: var(--rosa); }
-}
+.marco { max-width: 980px; margin: auto; padding: 20px 16px 110px; }
+h1 { font-size: 2rem; }
+.columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 fieldset { margin: 0; min-width: 0; }
-legend { padding: 4px 12px; border-radius: 8px; background: var(--rosa); color: #fff; font-weight: 700; }
+legend { padding: 4px 12px; border-radius: 8px; background: var(--azul); color: #fff; font-weight: 700; }
+aside { h2, dl { display: none; } }
+dl { gap: 10px; margin: 12px 0; div { display: flex; justify-content: space-between; gap: 12px; } dt { color: var(--suave); } dd { margin: 0; text-align: right; font-weight: 600; } }
+/* En el celular el total y el boton quedan siempre a la mano. */
+.cierre { position: fixed; right: 0; bottom: 0; left: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--borde); background: #fff;
+  p { display: grid; min-width: 0; }
+  span { color: var(--suave); font-size: .9rem; }
+  strong { font: 700 1.6rem/1.1 var(--titulos); color: var(--rosa); }
+  .boton { min-width: 140px; }
+}
+@media (min-width: 800px) {
+  .marco { padding-bottom: 40px; }
+  .columnas { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+  aside { position: sticky; top: 20px; padding: 18px; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgb(20 22 50 / 9%); h2 { display: block; } dl { display: grid; } }
+  .cierre { position: static; display: grid; justify-content: stretch; padding: 14px 0 0; p { display: flex; justify-content: space-between; align-items: baseline; } }
+}

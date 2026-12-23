@@ -41,14 +41,14 @@ export class Clave {
       this.op.error.set('Las dos contraseñas nuevas no son iguales.');
       return;
     }
-    this.op.hacer(this.auth.cambiarClave(this.actual, this.nueva), () => void this.router.navigateByUrl('/panel/viajes'));
+    this.op.hacer(this.auth.cambiarClave(this.actual, this.nueva), () => void this.router.navigateByUrl('/panel/inicio'));
   }
 
   protected cancelar(): void {
     if (this.obligatorio) {
       this.auth.salir();
     } else {
-      void this.router.navigateByUrl('/panel/viajes');
+      void this.router.navigateByUrl('/panel/inicio');
     }
   }
 }

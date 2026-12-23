@@ -17,8 +17,8 @@ describe('rutas del panel', () => {
     return TestBed.inject(Router).url;
   }
 
-  it('/panel lleva a los viajes', async () => {
-    expect(await abrir('/panel', { role: 'ADMIN' })).toBe('/panel/viajes');
+  it('/panel lleva al inicio', async () => {
+    expect(await abrir('/panel', { role: 'ADMIN' })).toBe('/panel/inicio');
   });
 
   it('sin sesion pide entrar', async () => {
@@ -26,7 +26,7 @@ describe('rutas del panel', () => {
   });
 
   it('un ayudante no abre las cuentas y la administradora si', async () => {
-    expect(await abrir('/panel/cuentas', {})).toBe('/panel/viajes');
+    expect(await abrir('/panel/cuentas', {})).toBe('/panel/inicio');
     TestBed.resetTestingModule();
     expect(await abrir('/panel/cuentas', { role: 'ADMIN' })).toBe('/panel/cuentas');
   });

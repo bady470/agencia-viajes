@@ -1,55 +1,66 @@
 @if (viaje(); as v) {
-  <div class="pila">
+  <div class="marco pila">
+    <app-pasos [actual]="paso() === 'puestos' ? 1 : 2" />
     @if (paso() === 'puestos') {
-      <a class="enlace" routerLink="/"><app-icono nombre="volver" />Todos los viajes</a>
+      <a class="enlace" routerLink="/"><app-icono nombre="volver" />Todas las salidas</a>
     } @else {
       <button type="button" class="enlace" (click)="otrosPuestos()"><app-icono nombre="volver" />Cambiar puestos</button>
     }
-    <div>
-      <h1>{{ paso() === 'puestos' ? 'Escoge tus puestos' : '¿Quiénes viajan?' }}</h1>
-      <p>{{ v.destination }}, {{ fechaLarga(v.date) }}{{ v.time ? ', ' + hora(v.time) : '' }}</p>
-    </div>
-
-    @if (paso() === 'puestos') {
-      <p class="suave">Toca uno o varios. Cada puesto cuesta {{ pesos(v.fare) }}.</p>
-      <app-bus [puestos]="puestos()" [escogidos]="escogidos()" (tocar)="tocar($event)" />
-      <div class="barra">
-        @if (aviso()) { <p class="error" role="alert">{{ aviso() }}</p> }
-        <p aria-live="polite">
-          @if (escogidos().length) {
-            <strong>{{ pesos(total()) }}</strong><span class="suave">{{ escogidos().length === 1 ? 'Puesto' : 'Puestos' }} {{ escogidos().join(', ') }}</span>
-          } @else { <span class="suave">Todavía no has escogido puestos</span> }
-        </p>
-        <button type="button" class="boton" [disabled]="!escogidos().length" (click)="continuar()">Continuar</button>
-      </div>
-    } @else {
-      <form class="pila" (ngSubmit)="reservar()">
-        @for (n of escogidos(); track n; let i = $index) {
-          <fieldset class="tarjeta">
-            <legend>Puesto {{ n }}</legend>
-            <div class="campos">
-              <label class="campo ancho">Nombre completo<input [name]="'nombre' + i" [(ngModel)]="personas[i].nombre" maxlength="120" [autocomplete]="i ? 'off' : 'name'" required></label>
-              <label class="campo ancho">Cédula o documento<input [name]="'cedula' + i" [(ngModel)]="personas[i].cedula" maxlength="30" autocomplete="off" required></label>
+    <div class="columnas">
+      <div class="pila">
+        @if (paso() === 'puestos') {
+          <div><h1>Elige {{ personas() > 1 ? 'tus ' + personas() + ' puestos' : 'tu puesto' }}</h1><p class="suave">{{ falta() }}</p></div>
+          <app-bus [puestos]="puestos()" [escogidos]="escogidos()" (tocar)="tocar($event)" />
+        } @else {
+          <h1>¿Quiénes viajan?</h1>
+          <form id="datos" class="pila" (ngSubmit)="reservar()">
+            @for (n of escogidos(); track n; let i = $index) {
+              <fieldset class="tarjeta">
+                <legend>Puesto {{ n }}</legend>
+                <div class="campos">
+                  <label class="campo ancho">Nombre completo<input [name]="'nombre' + i" [(ngModel)]="pasajeros[i].nombre" maxlength="120" [autocomplete]="i ? 'off' : 'name'" required></label>
+                  <label class="campo ancho">Cédula o documento<input [name]="'cedula' + i" [(ngModel)]="pasajeros[i].cedula" maxlength="30" autocomplete="off" required></label>
+                </div>
+              </fieldset>
+            }
+            <div class="tarjeta pila">
+              <h2>Contacto y recogida</h2>
+              @if (recogidas().length) {
+                <label class="campo">¿Dónde los recogemos?
+                  <select name="recogida" [(ngModel)]="recogida" required>
+                    <option value="" disabled>Escoge un punto</option>
+                    @for (p of recogidas(); track p.id) { <option [value]="p.name">{{ p.name }}{{ p.detail ? ' (' + p.detail + ')' : '' }}</option> }
+                  </select>
+                </label>
+              }
+              <label class="campo">WhatsApp<input name="telefono" type="tel" [(ngModel)]="telefono" maxlength="20" autocomplete="tel" required></label>
+              @if (enviaCorreo()) { <label class="campo">Correo<input name="correo" type="email" [(ngModel)]="correo" maxlength="120" autocomplete="email"><small>Opcional. Ahí te llega la reserva con el enlace para pagar</small></label> }
             </div>
-          </fieldset>
+            <p class="suave">Al reservar aceptas que Viajes Marta Cotera use estos datos solo para organizar el viaje y comunicarse contigo.</p>
+            @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+          </form>
         }
-        <div class="tarjeta pila">
-          @if (recogidas().length) {
-            <label class="campo">¿Dónde los recogemos?
-              <select name="recogida" [(ngModel)]="recogida" required>
-                <option value="" disabled>Escoge un punto</option>
-                @for (p of recogidas(); track p.id) { <option [value]="p.name">{{ p.name }}{{ p.detail ? ' (' + p.detail + ')' : '' }}</option> }
-              </select>
-            </label>
+      </div>
+
+      <aside>
+        <h2>Tu viaje</h2>
+        <dl>
+          <div><dt>Destino</dt><dd>{{ v.destination }}</dd></div>
+          <div><dt>Salida</dt><dd>{{ fechaCorta(v.date) }}{{ v.time ? ', ' + hora(v.time) : '' }}</dd></div>
+          <div><dt>Puestos</dt><dd>{{ escogidos().join(', ') || 'Sin elegir' }}</dd></div>
+        </dl>
+        @if (aviso()) { <p class="error" role="alert">{{ aviso() }}</p> }
+        <div class="cierre">
+          <p aria-live="polite"><span>{{ escogidos().length ? (escogidos().length === 1 ? 'Puesto ' : 'Puestos ') + escogidos().join(', ') : 'Total' }}</span><strong>{{ pesos(total()) }}</strong></p>
+          @if (paso() === 'puestos') {
+            <button type="button" class="boton" [disabled]="!escogidos().length" (click)="continuar()">Continuar</button>
+          } @else {
+            <button class="boton" form="datos" [disabled]="op.ocupada()">{{ op.ocupada() ? 'Reservando…' : 'Ir a pagar' }}</button>
           }
-          <label class="campo">WhatsApp de contacto<input name="telefono" type="tel" [(ngModel)]="telefono" maxlength="20" autocomplete="tel" required></label>
         </div>
-        <p class="suave">Al reservar aceptas que Viajes Marta Cotera use estos datos solo para organizar el viaje y comunicarse contigo.</p>
-        @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
-        <button class="boton ancho" [disabled]="op.ocupada()">{{ op.ocupada() ? 'Reservando…' : 'Reservar por ' + pesos(total()) }}</button>
-      </form>
-    }
+      </aside>
+    </div>
   </div>
 } @else if (op.error()) {
-  <div class="pila"><p class="error" role="alert">{{ op.error() }}</p><a class="boton claro" routerLink="/">Ver los viajes</a></div>
+  <div class="marco pila"><p class="error" role="alert">{{ op.error() }}</p><a class="boton claro" routerLink="/">Ver las salidas</a></div>
 }

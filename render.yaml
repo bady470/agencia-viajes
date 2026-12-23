@@ -24,6 +24,17 @@ services:
         fromDatabase: {name: viajes-marta-cotera-db, property: password}
       - key: JWT_SECRET
         generateValue: true
+      # Correo. En el plan gratis Render bloquea 25, 465 y 587: hace falta un proveedor que acepte el 2525.
+      - key: MAIL_PORT
+        value: "2525"
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       # Render los pide al crear el servicio. La clave, de 10 caracteres o mas.
       - key: ADMIN_USERNAME
         sync: false

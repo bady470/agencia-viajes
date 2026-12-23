@@ -22,6 +22,7 @@ export interface Encomienda extends DatosEncomienda {
   registeredAt: string;
   status: EstadoEncomienda;
   paid: boolean;
+  paidAt: string | null;
   paidTo: string | null;
   deliveredAt: string | null;
 }

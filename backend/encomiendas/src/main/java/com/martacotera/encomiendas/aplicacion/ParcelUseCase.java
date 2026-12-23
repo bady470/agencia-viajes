@@ -6,6 +6,7 @@ import com.martacotera.encomiendas.puertos.entrada.ParcelPort;
 import com.martacotera.encomiendas.puertos.salida.ParcelRepositoryPort;
 import java.time.Clock;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,13 @@ public class ParcelUseCase implements ParcelPort {
     @Transactional(readOnly = true)
     public List<Parcel> list() {
         return parcels.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Parcel track(String trackingCode) {
+        return parcels.findByTrackingCode(trackingCode.strip().toUpperCase(Locale.ROOT))
+            .orElseThrow(() -> new ParcelNotFoundException("No encontramos una encomienda con esa guía."));
     }
 
     @Override

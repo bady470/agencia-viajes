@@ -124,6 +124,7 @@ class AplicacionCompletaTest {
         assertThat(paid.body().at("/trip/seatsPaid").asInt()).isEqualTo(2);
         assertThat(paid.body().at("/reservations/0/payment/receivedBy").asString()).isEqualTo("marta");
         assertThat(call("POST", trip + "/payments", ids).status()).isEqualTo(409);
+        assertThat(call("GET", "/trips/payments", null).body().at("/0/amount").asLong()).isEqualTo(100_000);
         assertThat(call("POST", trip + "/voided-payments", ids).body().at("/trip/seatsPaid").asInt()).isZero();
         assertThat(call("POST", trip + "/payments", ids).status()).isEqualTo(200);
         assertThat(call("POST", trip + "/released-seats", ids).body().at("/trip/seatsSold").asInt()).isZero();
@@ -160,7 +161,56 @@ class AplicacionCompletaTest {
         token = admin;
         Answer panel = call("GET", "/trips/" + id, null);
         assertThat(panel.body().at("/reservations/0/bookingCode").asString()).isEqualTo(code);
+        JsonNode pending = null;
+        for (JsonNode booking : call("GET", "/trips/pending-bookings", null).body()) {
+            pending = booking.at("/code").asString().equals(code) ? booking : pending;
+        }
+        assertThat(pending).isNotNull();
+        assertThat(pending.at("/seats").toString()).isEqualTo("[10,11]");
+        assertThat(pending.at("/total").asLong()).isEqualTo(200_000);
         call("DELETE", "/boarding-points/" + point.body().at("/id").asString(), null);
+    }
+
+    @Test
+    void elClienteRecibeSuReservaPorCorreo() throws Exception {
+        login();
+        String path = "/public/trips/" + newTrip() + "/bookings";
+        token = null;
+        assertThat(call("GET", "/public/booking-options", null).body().at("/email").asBoolean()).isTrue();
+        String body = seats("", 20, 21);
+        assertThat(call("POST", path, withEmail(body, "malo")).status()).isEqualTo(422);
+        Answer booked = call("POST", path, withEmail(body, "ana@cliente.test"));
+        assertThat(booked.status()).isEqualTo(201);
+
+        MimeMessage[] received = {};
+        for (int i = 0; i < 50 && received.length == 0; i++) {
+            Thread.sleep(100);
+            received = mail.getReceivedMessagesForDomain("ana@cliente.test");
+        }
+        assertThat(received).hasSize(1);
+        String code = booked.body().at("/code").asString();
+        assertThat(received[0].getSubject()).contains(code);
+        assertThat((String) received[0].getContent()).contains("Puestos: 20, 21", "$200.000", "27 de diciembre",
+            "/reserva/" + code).doesNotContain("José", "1002003");
+    }
+
+    @Test
+    void siElCorreoDelClienteFallaLaReservaQueda() throws Exception {
+        login();
+        String path = "/public/trips/" + newTrip() + "/bookings";
+        mail.stop();
+        try {
+            Answer booked = call("POST", path, withEmail(seats("", 1), "ana@cliente.test"));
+            assertThat(booked.status()).isEqualTo(201);
+            assertThat(call("GET", "/public/bookings/" + booked.body().at("/code").asString(), null).status())
+                .isEqualTo(200);
+        } finally {
+            mail.start();
+        }
+    }
+
+    private static String withEmail(String seats, String email) {
+        return seats.substring(0, seats.length() - 1) + ",\"email\":\"" + email + "\"}";
     }
 
     @Test
@@ -211,6 +261,8 @@ class AplicacionCompletaTest {
         assertThat(call("GET", "/parcels", null).status()).isEqualTo(200);
         assertThat(call("GET", "/users", null).status()).isEqualTo(403);
         assertThat(call("GET", "/trips/accounts", null).status()).isEqualTo(403);
+        assertThat(call("GET", "/trips/payments", null).status()).isEqualTo(403);
+        assertThat(call("GET", "/trips/pending-bookings", null).status()).isEqualTo(200);
         assertThat(call("POST", "/trips", "{}").status()).isEqualTo(403);
         assertThat(call("PUT", trip, "{}").status()).isEqualTo(403);
         assertThat(call("DELETE", trip, null).status()).isEqualTo(403);
@@ -291,6 +343,11 @@ class AplicacionCompletaTest {
         assertThat(call("POST", parcel + "/payment", null).body().at("/paidTo").asString()).isEqualTo("marta");
         assertThat(call("PUT", parcel, body.replace("80000", "90000")).status()).isEqualTo(409);
         assertThat(call("DELETE", parcel + "/payment", null).body().at("/paid").asBoolean()).isFalse();
+        String guide = created.body().at("/trackingCode").asString();
+        Answer tracked = call("GET", "/public/parcels/" + guide.toLowerCase(), null);
+        assertThat(tracked.body().at("/status").asString()).isEqualTo("DELIVERED");
+        assertThat(tracked.body().toString()).doesNotContain("Ana", "Luis", "Nevera", "80000");
+        assertThat(call("GET", "/public/parcels/MC-9999", null).status()).isEqualTo(404);
         assertThat(call("GET", "/parcels", null).body().at("/0/weightKg").asDouble()).isEqualTo(45.5);
     }
 

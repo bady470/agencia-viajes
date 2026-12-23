@@ -7,6 +7,7 @@ import com.martacotera.viajes.dominio.Trip;
 import com.martacotera.viajes.dominio.TripNotFoundException;
 import com.martacotera.viajes.puertos.entrada.CustomerBookingPort;
 import com.martacotera.viajes.puertos.salida.BoardingPointRepositoryPort;
+import com.martacotera.viajes.puertos.salida.BookingMailPort;
 import com.martacotera.viajes.puertos.salida.TripRepositoryPort;
 import java.time.Clock;
 import java.time.Duration;
@@ -20,13 +21,15 @@ public class CustomerBookingUseCase implements CustomerBookingPort {
 
     private final TripRepositoryPort trips;
     private final BoardingPointRepositoryPort points;
+    private final BookingMailPort mail;
     private final Duration hold;
     private final Clock clock;
 
-    public CustomerBookingUseCase(TripRepositoryPort trips, BoardingPointRepositoryPort points, Duration hold,
-                                  Clock clock) {
+    public CustomerBookingUseCase(TripRepositoryPort trips, BoardingPointRepositoryPort points, BookingMailPort mail,
+                                  Duration hold, Clock clock) {
         this.trips = trips;
         this.points = points;
+        this.mail = mail;
         this.hold = hold;
         this.clock = clock;
     }
@@ -47,18 +50,26 @@ public class CustomerBookingUseCase implements CustomerBookingPort {
     }
 
     @Override
-    public Booking book(BookSeatsCommand command) {
+    public Booking book(BookAsCustomerCommand command) {
         requireKnownBoardingPoint(command);
         Instant now = clock.instant();
         Trip trip = trips.findByIdForUpdate(command.tripId()).orElseThrow(TripScheduleUseCase::notFound)
             .expireHolds(now);
         Booking booking = trip.bookAsCustomer(command.seats(), hold, now);
         trips.save(trip);
+        if (command.email() != null && mail.isEnabled()) {
+            mail.sendBooking(booking, command.email());
+        }
         return booking;
     }
 
+    @Override
+    public boolean sendsEmail() {
+        return mail.isEnabled();
+    }
+
     /** Mientras no se haya creado ningun punto, no se le puede exigir uno al cliente. */
-    private void requireKnownBoardingPoint(BookSeatsCommand command) {
+    private void requireKnownBoardingPoint(BookAsCustomerCommand command) {
         List<String> names = points.findAll().stream().map(BoardingPoint::name).toList();
         boolean known = command.seats().stream().map(s -> s.passenger().boardingPoint())
             .allMatch(p -> names.isEmpty() ? p.isEmpty() : names.contains(p));

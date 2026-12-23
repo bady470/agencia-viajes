@@ -1,8 +1,9 @@
 package com.martacotera.viajes.infraestructura.entrada.rest;
 
-import com.martacotera.viajes.aplicacion.BookSeatsCommand;
+import com.martacotera.viajes.aplicacion.BookAsCustomerCommand;
 import com.martacotera.viajes.dominio.BoardingPoint;
 import com.martacotera.viajes.dominio.Booking;
+import com.martacotera.viajes.dominio.ContactEmail;
 import com.martacotera.viajes.dominio.Reservation;
 import com.martacotera.viajes.dominio.Trip;
 import com.martacotera.viajes.dominio.TripDetails;
@@ -26,6 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/public")
 class CustomerBookingController {
+
+    /** @param email opcional; solo se usa para mandarle la reserva */
+    record CustomerBookingRequest(List<SeatsRequest.SeatItem> seats, String email) {
+    }
+
+    /** @param email si se puede ofrecer el envio por correo */
+    record BookingOptionsResponse(boolean email) {
+    }
 
     enum BookingStatus {
         PENDING,
@@ -84,10 +93,15 @@ class CustomerBookingController {
         return points.list();
     }
 
+    @GetMapping("/booking-options")
+    BookingOptionsResponse options() {
+        return new BookingOptionsResponse(bookings.sendsEmail());
+    }
+
     @PostMapping("/trips/{id}/bookings")
     @ResponseStatus(HttpStatus.CREATED)
-    BookingResponse book(@PathVariable UUID id, @RequestBody SeatsRequest r) {
-        return BookingResponse.from(bookings.book(new BookSeatsCommand(id, r.toSeats())));
+    BookingResponse book(@PathVariable UUID id, @RequestBody CustomerBookingRequest r) {
+        return BookingResponse.from(bookings.book(new BookAsCustomerCommand(id, new SeatsRequest(r.seats()).toSeats(), ContactEmail.ofNullable(r.email()))));
     }
 
     @GetMapping("/bookings/{code}")

@@ -1,0 +1,66 @@
+<div class="pila">
+  <div><h1>Inicio</h1><p class="suave dia">{{ fechaLarga(dia) }}</p></div>
+  @if (faltaPago()) {
+    <a class="aviso" routerLink="/panel/pagos">
+      <app-icono nombre="pago" [lado]="26" />
+      <span><strong>Pon tu Nequi, tu llave o tu QR</strong>Sin eso, tus clientes no ven el botón de pagar.</span>
+      <app-icono nombre="seguir" />
+    </a>
+  }
+  @if (op.error() && !cobrando()) { <p class="error" role="alert">{{ op.error() }}</p> }
+  @if (cargado()) {
+    <div class="cifras">
+      @if (auth.esAdmin()) { <a class="hoy" routerLink="/panel/cuentas"><span>Recibido hoy</span><strong>{{ pesos(recibidoHoy()) }}</strong></a> }
+      <div class="debe"><span>Por cobrar en viajes</span><strong>{{ pesos(deuda()) }}</strong></div>
+      <a routerLink="/panel/encomiendas"><span>Encomiendas sin entregar</span><strong>{{ sinEntregar() }}</strong></a>
+    </div>
+
+    <div class="columnas">
+      <section class="tarjeta pila">
+        <h2>Por cobrar</h2>
+        @if (porCobrar().length) {
+          <label class="campo">Buscar por código, nombre o celular<input type="search" [ngModel]="buscar()" (ngModelChange)="buscar.set($event)" autocomplete="off"></label>
+        }
+        <ul>
+          @for (r of encontradas(); track r.code + r.tripId) {
+            <li>
+              <div class="cabecera"><strong>{{ r.name }}</strong><strong class="valor">{{ pesos(r.total) }}</strong></div>
+              <p class="suave"><a class="viaje" [routerLink]="['/panel/viajes', r.tripId]">{{ fechaCorta(r.date) }}, {{ r.destination }}</a>. {{ puestos(r) }}. {{ r.code }}</p>
+              @if (r.expiresAt) { <p class="vence"><app-icono nombre="reloj" [lado]="16" />Se libera el {{ r.expiresAt | date: 'd MMM, h:mm a' }} si no paga</p> }
+              <div class="acciones">
+                <button type="button" class="boton" [attr.aria-label]="'Marcar pagada la reserva de ' + r.name" (click)="abrirCobro(r)"><app-icono nombre="listo" />Ya pagó</button>
+                @if (r.phone) { <a class="boton claro" [href]="recordar(r)" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Recordarle</a> }
+              </div>
+            </li>
+          } @empty { <li class="suave">{{ porCobrar().length ? 'Ninguna reserva coincide con lo que buscas.' : 'Nadie te debe puestos.' }}</li> }
+        </ul>
+      </section>
+
+      <section class="tarjeta pila">
+        <h2>Próximas salidas</h2>
+        <ul>
+          @for (v of proximos(); track v.id) {
+            <li>
+              <a class="salida" [routerLink]="['/panel/viajes', v.id]">
+                <div><strong>{{ v.date === dia ? 'Hoy' : fechaCorta(v.date) }}{{ v.time ? ', ' + hora(v.time) : '' }}</strong><p class="suave">{{ v.destination }}</p></div>
+                <span class="etiqueta">{{ v.seatsSold }} de {{ v.seatCount }}</span>
+                <app-icono nombre="seguir" />
+              </a>
+            </li>
+          } @empty { <li class="suave">No hay viajes programados.</li> }
+        </ul>
+        <a class="enlace" routerLink="/panel/viajes">Ver todos los viajes</a>
+      </section>
+    </div>
+  }
+</div>
+
+@if (cobrando(); as r) {
+  <app-hoja [titulo]="'Recibiste ' + pesos(r.total)" (cerrar)="cobrando.set(null)">
+    <div class="pila">
+      <p>Reserva de {{ r.name }}. {{ puestos(r) }}. ¿Cómo te pagaron?</p>
+      @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+      <div class="acciones"><button type="button" class="boton" [disabled]="op.ocupada()" (click)="cobrar(r, 'CASH')">Efectivo</button><button type="button" class="boton" [disabled]="op.ocupada()" (click)="cobrar(r, 'TRANSFER')">Nequi, llave o QR</button></div>
+    </div>
+  </app-hoja>
+}

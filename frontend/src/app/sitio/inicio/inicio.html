@@ -1,0 +1,111 @@
+<section class="portada">
+  <div class="contenido">
+    <h1>Viaja a tu tierra<br>sin hacer fila</h1>
+    <div class="buscador">
+      <div class="tareas" role="group" aria-label="Qué quieres hacer">
+        @for (t of tareas; track t.id) {
+          <button type="button" [attr.aria-pressed]="tarea() === t.id" (click)="tarea.set(t.id)"><app-icono [nombre]="t.icono" [lado]="22" />{{ t.nombre }}</button>
+        }
+      </div>
+      @switch (tarea()) {
+        @case ('comprar') {
+          <div class="filtros">
+            <label class="campo">¿Para dónde vas?
+              <select [ngModel]="ruta()" (ngModelChange)="cambiarRuta($event)">
+                @if (rutas().length !== 1) { <option value="">Todos los destinos</option> }
+                @for (r of rutas(); track r) { <option [value]="rutas().length === 1 ? '' : r">{{ r }}</option> }
+              </select>
+            </label>
+            <label class="campo">¿Cuándo?
+              <select [ngModel]="fecha()" (ngModelChange)="fecha.set($event)">
+                <option value="">Cualquier fecha</option>
+                @for (f of fechas(); track f) { <option [value]="f">{{ fechaLarga(f) }}</option> }
+              </select>
+            </label>
+            <div class="campo" role="group" aria-label="Cuántas personas viajan">¿Cuántos?
+              <div class="contador">
+                <button type="button" aria-label="Una persona menos" [disabled]="personas() === 1" (click)="sumar(-1)"><app-icono nombre="menos" /></button>
+                <output aria-live="polite">{{ personas() }}</output>
+                <button type="button" aria-label="Una persona más" [disabled]="personas() === maximo" (click)="sumar(1)"><app-icono nombre="mas" /></button>
+              </div>
+            </div>
+          </div>
+        }
+        @case ('reserva') {
+          <form class="consulta" (ngSubmit)="consultar()">
+            <label class="campo">Código de la reserva<input name="codigo" [(ngModel)]="codigo" placeholder="VM-XXXXXXXX" autocapitalize="characters" autocomplete="off"></label>
+            <button class="boton" [disabled]="!codigo.trim()">Ver mi reserva</button>
+          </form>
+          @for (c of codigos; track c) { <a class="enlace" [routerLink]="['/reserva', c]">{{ c }}, hecha en este dispositivo<app-icono nombre="seguir" [lado]="18" /></a> }
+        }
+        @case ('envio') {
+          <form class="consulta" (ngSubmit)="rastrear()">
+            <label class="campo">Número de guía<input name="guia" [(ngModel)]="guia" placeholder="MC-0001" autocapitalize="characters" autocomplete="off"></label>
+            <button class="boton" [disabled]="!guia.trim() || opEnvio.ocupada()">Rastrear</button>
+          </form>
+          @if (opEnvio.error()) { <p class="error" role="alert">{{ opEnvio.error() }}</p> }
+          @if (envio(); as e) {
+            <div class="rastreo" role="status">
+              <p><strong>{{ e.trackingCode }}</strong> para {{ e.destination }}{{ e.departureDate && paso() === 0 ? '. Sale en el camión del ' + fechaLarga(e.departureDate) : '' }}</p>
+              <ol>@for (s of estados; track s.id; let i = $index) { <li [class.hecho]="i <= paso()"><i>@if (i <= paso()) { <app-icono nombre="listo" [lado]="16" /> }</i>{{ s.nombre }}</li> }</ol>
+            </div>
+          }
+        }
+      }
+    </div>
+  </div>
+  <svg class="paisaje" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="930" cy="70" r="52" fill="#ffd23f"/>
+    <path d="M0 110Q160 40 330 96T680 84T1010 92T1200 70V170H0Z" fill="#31408f"/>
+    <path d="M0 132Q220 78 460 122T900 112T1200 118V170H0Z" fill="#b0124f"/>
+    <path d="M0 146H1200V170H0Z" fill="#14193f"/>
+    <path d="M0 158H1200" stroke="#ffd23f" stroke-width="3" stroke-dasharray="34 26"/>
+    <g transform="translate(560 84)">
+      <path d="M8 0H150Q166 0 170 14L176 40V58Q176 64 170 64H8Q0 64 0 56V8Q0 0 8 0Z" fill="#fff"/>
+      <path d="M0 40H176V50H0Z" fill="#ffd23f"/>
+      <path d="M12 10H38V32H12ZM44 10H70V32H44ZM76 10H102V32H76ZM108 10H134V32H108ZM140 10H156Q160 10 162 18L166 34H140Z" fill="#1d2461"/>
+      <circle cx="38" cy="64" r="13" fill="#0c1030"/><circle cx="38" cy="64" r="5" fill="#dcdee8"/>
+      <circle cx="138" cy="64" r="13" fill="#0c1030"/><circle cx="138" cy="64" r="5" fill="#dcdee8"/>
+    </g>
+  </svg>
+</section>
+
+<section class="contenido salidas">
+  <h2>Próximas salidas</h2>
+  @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+  @for (v of encontrados(); track v.id) {
+    <article [class.lleno]="libres(v) < personas()">
+      <div class="hora"><strong>{{ v.time ? hora(v.time) : 'Por confirmar' }}</strong><span>{{ fechaLarga(v.date) }}</span></div>
+      <div class="trayecto">
+        <span>{{ v.origin || 'Punto de recogida' }}</span>
+        <i aria-hidden="true"></i>
+        <span>{{ v.destination }}</span>
+      </div>
+      <div class="precio"><strong>{{ pesos(v.fare) }}</strong><span>por persona</span></div>
+      @if (libres(v) >= personas()) {
+        <a class="boton" [routerLink]="['/viaje', v.id]" [queryParams]="{ personas: personas() }">Elegir {{ personas() === 1 ? 'puesto' : personas() + ' puestos' }}</a>
+        <p class="cupo" [class.pocos]="libres(v) <= 8">{{ libres(v) === 1 ? 'Queda 1 puesto' : 'Quedan ' + libres(v) + ' puestos' }}</p>
+      } @else {
+        <p class="cupo pocos">{{ libres(v) ? 'Solo quedan ' + libres(v) + ' puestos' : 'Bus lleno' }}</p>
+      }
+    </article>
+  } @empty {
+    @if (cargado()) { <p class="vacio">{{ viajes().length ? 'No hay salidas con esa búsqueda. Prueba con otra fecha.' : 'Por ahora no hay viajes programados. Vuelve pronto o escríbenos.' }}</p> }
+  }
+</section>
+
+<section class="contenido como">
+  <h2>Así de fácil</h2>
+  <ol>
+    <li><app-icono nombre="bus" [lado]="30" /><h3>Elige tus puestos</h3><p>Ves el bus completo y escoges dónde sentarte.</p></li>
+    <li><app-icono nombre="pago" [lado]="30" /><h3>Paga desde el celular</h3><p>Envías el pago y mandas el comprobante por WhatsApp.</p></li>
+    <li><app-icono nombre="listo" [lado]="30" /><h3>Viaja con tu tiquete</h3><p>Cuando confirmamos el pago, aquí mismo aparece tu tiquete.</p></li>
+  </ol>
+</section>
+
+@if (recogidas().length) {
+  <section class="contenido puntos">
+    <h2>Te recogemos en</h2>
+    <ul>@for (p of recogidas(); track p.id) { <li><app-icono nombre="lugar" [lado]="24" /><div><strong>{{ p.name }}</strong><p>{{ p.detail }}</p></div></li> }</ul>
+  </section>
+}

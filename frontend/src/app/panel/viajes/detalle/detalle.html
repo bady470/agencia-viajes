@@ -116,7 +116,7 @@
         <app-hoja titulo="¿Liberar los puestos?" (cerrar)="ventana.set(null)">
           <div class="pila">
             <p>Otra persona podrá reservar: {{ numeros(seleccion()) }}.</p>
-            @if (pagadas().length) { <p class="error">Ya pagaron {{ total(pagadas()) }}. Acuerda con el cliente si se lo devuelves; en Cuentas queda anotado.</p> }
+            @if (pagadas().length) { <p class="error">Ya pagaron {{ total(pagadas()) }}. Acuerda con el cliente si se lo devuelves; en Ingresos queda anotado.</p> }
             @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
             <div class="acciones"><button type="button" class="boton peligro" [disabled]="op.ocupada()" (click)="liberar()">Liberar</button><button type="button" class="boton claro" (click)="ventana.set(null)">Cancelar</button></div>
           </div>

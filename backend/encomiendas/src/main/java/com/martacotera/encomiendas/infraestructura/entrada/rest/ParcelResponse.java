@@ -10,13 +10,13 @@ import java.util.UUID;
 
 record ParcelResponse(UUID id, String trackingCode, Instant registeredAt, String senderName, String senderPhone,
                       String recipientName, String recipientPhone, String destination, LocalDate departureDate,
-                      String description, BigDecimal weightKg, long price, ParcelStatus status, boolean paid, String paidTo,
-                      Instant deliveredAt) {
+                      String description, BigDecimal weightKg, long price, ParcelStatus status, boolean paid, Instant paidAt,
+                      String paidTo, Instant deliveredAt) {
 
     static ParcelResponse from(Parcel p) {
         ParcelDetails d = p.details();
         return new ParcelResponse(p.id(), p.trackingCode(), p.registeredAt(), d.sender().name(), d.sender().phone(),
             d.recipient().name(), d.recipient().phone(), d.destination(), d.departureDate(), d.description(),
-            d.weightKg(), d.price(), p.status(), p.isPaid(), p.paidTo(), p.deliveredAt());
+            d.weightKg(), d.price(), p.status(), p.isPaid(), p.paidAt(), p.paidTo(), p.deliveredAt());
     }
 }

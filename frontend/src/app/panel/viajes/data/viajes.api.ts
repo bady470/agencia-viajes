@@ -51,6 +51,33 @@ export interface CuentaViaje {
   receivedFromReleased: number;
 }
 
+/** Una reserva con los puestos que le faltan por pagar. */
+export interface ReservaPorCobrar {
+  code: string;
+  tripId: string;
+  date: string;
+  destination: string;
+  name: string;
+  phone: string;
+  seats: number[];
+  reservationIds: string[];
+  total: number;
+  expiresAt: string | null;
+}
+
+export interface PagoRecibido {
+  tripId: string;
+  date: string;
+  destination: string;
+  seat: number;
+  name: string;
+  amount: number;
+  method: MedioPago;
+  paidAt: string;
+  receivedBy: string;
+  released: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ViajesApi {
   private readonly http = inject(HttpClient);
@@ -62,6 +89,14 @@ export class ViajesApi {
 
   cuentas(): Observable<CuentaViaje[]> {
     return this.http.get<CuentaViaje[]>(`${this.url}/accounts`);
+  }
+
+  porCobrar(): Observable<ReservaPorCobrar[]> {
+    return this.http.get<ReservaPorCobrar[]>(`${this.url}/pending-bookings`);
+  }
+
+  pagos(): Observable<PagoRecibido[]> {
+    return this.http.get<PagoRecibido[]>(`${this.url}/payments`);
   }
 
   ver(id: string): Observable<Viaje> {

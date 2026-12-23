@@ -1,6 +1,7 @@
 @if (reserva(); as r) {
-  <div class="pila">
-    <div class="estado" [class]="r.status">
+  <div class="marco pila">
+    @if (r.status === 'PENDING') { <app-pasos class="no-imprimir" [actual]="3" /> }
+    <div class="estado no-imprimir" [class]="r.status">
       <app-icono [nombre]="r.status === 'PAID' ? 'listo' : r.status === 'PENDING' ? 'reloj' : 'cerrar'" [lado]="28" />
       <div>
         @switch (r.status) {
@@ -8,27 +9,36 @@
             <h1>Falta el pago</h1>
             @if (r.expiresAt) { <p>Te guardamos los puestos hasta el {{ r.expiresAt | date: "EEEE d 'de' MMMM, h:mm a" }}</p> }
           }
-          @case ('PAID') { <h1>Tu viaje está confirmado</h1><p>Recibimos tu pago. ¡Buen viaje!</p> }
+          @case ('PAID') { <h1>Tu viaje está confirmado</h1><p>Muestra este tiquete al subir al bus.</p> }
           @case ('CANCELLED') { <h1>Esta reserva se canceló</h1><p>Se venció el plazo para pagar o se liberaron los puestos.</p> }
         }
       </div>
     </div>
 
-    <section class="tarjeta">
+    <section class="tiquete" [class.anulado]="r.status === 'CANCELLED'">
+      <div class="franja"><span>Viajes Marta Cotera</span><span>{{ r.status === 'PAID' ? 'Tiquete' : 'Reserva' }}</span></div>
+      <div class="viaje">
+        <div><small>Sale de</small><strong>{{ r.origin || r.boardingPoint || 'Punto de recogida' }}</strong></div>
+        <app-icono nombre="bus" [lado]="28" />
+        <div><small>Llega a</small><strong>{{ r.destination }}</strong></div>
+      </div>
       <dl>
-        <div><dt>Código</dt><dd>{{ r.code }}</dd></div>
-        <div><dt>Viaje</dt><dd>{{ fechaLarga(r.date) }}{{ r.time ? ', ' + hora(r.time) : '' }}, {{ r.destination }}</dd></div>
+        <div><dt>Fecha</dt><dd>{{ fechaLarga(r.date) }}</dd></div>
+        <div><dt>Hora</dt><dd>{{ r.time ? hora(r.time) : 'Por confirmar' }}</dd></div>
         <div><dt>{{ r.seats.length === 1 ? 'Puesto' : 'Puestos' }}</dt><dd>{{ r.seats.join(', ') }}</dd></div>
         @if (r.boardingPoint) { <div><dt>Te recogemos en</dt><dd>{{ r.boardingPoint }}</dd></div> }
-        <div><dt>{{ r.status === 'PENDING' ? 'Total por pagar' : 'Total' }}</dt><dd class="total">{{ pesos(r.total) }}</dd></div>
       </dl>
+      <div class="talon">
+        <div><small>Código</small><strong>{{ r.code }}</strong></div>
+        <div><small>{{ r.status === 'PENDING' ? 'Total por pagar' : 'Total' }}</small><strong>{{ pesos(r.total) }}</strong></div>
+      </div>
     </section>
 
     @if (pago(); as p) {
       @if (r.status === 'PENDING') {
         @if (hayMedios()) {
           <button type="button" class="boton ancho pagar" (click)="pagando.set(true)"><app-icono nombre="pago" [lado]="24" />Pagar {{ pesos(r.total) }}</button>
-          <p class="suave">Guarda el código para volver a esta página. Cuando revisemos el pago, aquí dirá que tu viaje está confirmado.</p>
+          <p class="suave">Guarda el código para volver a esta página. Cuando revisemos el pago, aquí aparece tu tiquete.</p>
         } @else {
           <a class="boton whatsapp ancho pagar" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" [lado]="24" />Preguntar cómo pagar</a>
           <p class="suave">Te respondemos por WhatsApp a dónde enviar el pago. Guarda el código para volver a esta página.</p>
@@ -59,11 +69,14 @@
           </app-hoja>
         }
       } @else {
-        <a class="boton whatsapp ancho" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Escribir por WhatsApp</a>
+        <div class="acciones no-imprimir">
+          @if (r.status === 'PAID') { <button type="button" class="boton" (click)="imprimir()"><app-icono nombre="imprimir" />Guardar o imprimir</button> }
+          <a class="boton claro" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Escribir por WhatsApp</a>
+        </div>
       }
     }
-    <a class="enlace" routerLink="/"><app-icono nombre="volver" />Ver los viajes</a>
+    <a class="enlace no-imprimir" routerLink="/"><app-icono nombre="volver" />Ver las salidas</a>
   </div>
 } @else if (op.error()) {
-  <div class="pila"><p class="error" role="alert">{{ op.error() }}</p><a class="boton claro" routerLink="/">Volver al inicio</a></div>
+  <div class="marco pila"><p class="error" role="alert">{{ op.error() }}</p><a class="boton claro" routerLink="/">Volver al inicio</a></div>
 }

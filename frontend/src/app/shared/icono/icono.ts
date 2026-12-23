@@ -13,6 +13,8 @@ const TRAZOS = {
   usuario: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   mas: '<path d="M5 12h14M12 5v14"/>',
+  menos: '<path d="M5 12h14"/>',
+  inicio: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   volver: '<path d="m15 18-6-6 6-6"/>',
   seguir: '<path d="m9 18 6-6-6-6"/>',

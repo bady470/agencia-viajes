@@ -2,7 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
-import { DatosPagoApi, tieneMedios } from '../../../shared/datos-pago.api';
 import { fechaLarga, hora, hoy, pesos } from '../../../shared/formato';
 import { Icono } from '../../../shared/icono/icono';
 import { Operacion } from '../../../shared/operacion';
@@ -18,13 +17,6 @@ import { FormularioViaje } from '../formulario/formulario';
         <h1>Viajes</h1>
         @if (auth.esAdmin()) { <button type="button" class="boton" (click)="creando.set(true)"><app-icono nombre="mas" />Nuevo viaje</button> }
       </div>
-      @if (faltaPago()) {
-        <a class="aviso" routerLink="/panel/pagos">
-          <app-icono nombre="pago" [lado]="26" />
-          <span><strong>Pon tu Nequi, tu llave o tu QR</strong>Sin eso, tus clientes no ven el botón de pagar.</span>
-          <app-icono nombre="seguir" />
-        </a>
-      }
       <div class="pestanas" role="group" aria-label="Qué viajes ver">
         <button type="button" [attr.aria-pressed]="!pasados()" (click)="pasados.set(false)">Próximos</button>
         <button type="button" [attr.aria-pressed]="pasados()" (click)="pasados.set(true)">Anteriores</button>
@@ -47,8 +39,6 @@ import { FormularioViaje } from '../formulario/formulario';
     @if (creando()) { <app-formulario-viaje (cerrar)="creando.set(false)" (guardado)="abrir($event.trip.id)" /> }
   `,
   styles: `
-    .aviso { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--ambar-claro); color: var(--ambar); text-decoration: none; }
-    .aviso span { display: grid; flex: 1; }
     a.tarjeta { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
     a.tarjeta:hover { border-color: var(--rosa); }
     h2::first-letter { text-transform: uppercase; }
@@ -70,7 +60,6 @@ export class ListaViajes {
   protected readonly cargado = signal(false);
   protected readonly pasados = signal(false);
   protected readonly creando = signal(false);
-  protected readonly faltaPago = signal(false);
   protected readonly visibles = computed(() => {
     const dia = hoy();
     const lista = this.viajes().filter((v) => v.date < dia === this.pasados());
@@ -78,9 +67,6 @@ export class ListaViajes {
   });
 
   constructor() {
-    if (this.auth.esAdmin()) {
-      inject(DatosPagoApi).ver().subscribe({ next: (d) => this.faltaPago.set(!tieneMedios(d)), error: () => this.faltaPago.set(false) });
-    }
     this.op.hacer(this.api.listar(), (v) => {
       this.viajes.set(v);
       this.cargado.set(true);

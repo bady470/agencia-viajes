@@ -2,6 +2,7 @@ package com.martacotera.viajes.infraestructura.entrada.rest;
 
 import com.martacotera.viajes.aplicacion.ChangeTripCommand;
 import com.martacotera.viajes.puertos.entrada.TripSchedulePort;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,20 @@ class TripController {
     @GetMapping("/accounts")
     List<TripAccountResponse> accounts() {
         return schedule.list().stream().map(TripAccountResponse::from).toList();
+    }
+
+    /** Lo que falta por cobrar, primero lo que se vence antes. */
+    @GetMapping("/pending-bookings")
+    List<PendingBookingResponse> pendingBookings() {
+        return schedule.list().stream().flatMap(PendingBookingResponse::from)
+            .sorted(Comparator.comparing(PendingBookingResponse::expiresAt,
+                Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(PendingBookingResponse::date)).toList();
+    }
+
+    @GetMapping("/payments")
+    List<ReceivedPaymentResponse> payments() {
+        return schedule.list().stream().flatMap(ReceivedPaymentResponse::from)
+            .sorted(Comparator.comparing(ReceivedPaymentResponse::paidAt).reversed()).toList();
     }
 
     @GetMapping("/{id}")

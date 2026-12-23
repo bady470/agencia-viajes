@@ -32,7 +32,7 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/password").authenticated()
                 // Solo el administrador
                 .requestMatchers("/api/v1/users/**", "/api/v1/payment-info/**").hasRole(ADMIN)
-                .requestMatchers(HttpMethod.GET, "/api/v1/trips/accounts").hasRole(ADMIN)
+                .requestMatchers(HttpMethod.GET, "/api/v1/trips/accounts", "/api/v1/trips/payments").hasRole(ADMIN)
                 .requestMatchers(HttpMethod.POST, "/api/v1/trips", "/api/v1/trips/*/voided-payments",
                     "/api/v1/trips/*/released-seats", "/api/v1/boarding-points").hasRole(ADMIN)
                 .requestMatchers(HttpMethod.PUT, "/api/v1/trips/*", "/api/v1/boarding-points/*").hasRole(ADMIN)

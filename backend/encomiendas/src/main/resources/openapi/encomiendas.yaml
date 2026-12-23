@@ -221,6 +221,21 @@ paths:
             "application/problem+json":
               schema:
                 $ref: "#/components/schemas/Problem"
+  "/api/v1/public/parcels/{code}":
+    parameters:
+      - {name: code, in: path, required: true, schema: {type: string}}
+    get:
+      summary: Rastrear por numero de guia
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Tracking"
+        "404":
+          description: No existe
 components:
   securitySchemes:
     sesion:
@@ -228,6 +243,15 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    Tracking:
+      type: object
+      required: [trackingCode, status, destination, departureDate, deliveredAt]
+      properties:
+        trackingCode: {type: string}
+        status: {type: string, enum: [RECEIVED, IN_TRANSIT, DELIVERED]}
+        destination: {type: string}
+        departureDate: {type: [string, "null"], format: date}
+        deliveredAt: {type: [string, "null"], format: date-time}
     ParcelRequest:
       type: object
       properties:
@@ -315,6 +339,9 @@ components:
             - DELIVERED
         paid:
           type: boolean
+        paidAt:
+          type: [string, "null"]
+          format: date-time
         paidTo:
           type:
             - string

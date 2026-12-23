@@ -31,6 +31,6 @@ export class Ingreso {
   protected clave = '';
 
   protected entrar(): void {
-    this.op.hacer(this.auth.entrar(this.usuario, this.clave), () => void this.router.navigateByUrl('/panel/viajes'));
+    this.op.hacer(this.auth.entrar(this.usuario, this.clave), () => void this.router.navigateByUrl('/panel/inicio'));
   }
 }

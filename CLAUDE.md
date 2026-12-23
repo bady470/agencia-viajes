@@ -30,6 +30,9 @@ Hexagonal, un módulo Maven por dominio: `acceso`, `viajes`, `encomiendas`, `cob
 - Nada con plata se borra: los pagos se anulan y las reservas se cancelan.
 - Varios puestos se reservan juntos o no se reserva ninguno; comparten un código (VM-XXXXXXXX).
 - La reserva de un cliente vence si no paga en `viajes.plazo-de-pago` (12 h); la que hace el equipo no vence.
+- El correo del cliente es opcional, no se guarda y solo sirve para mandarle la reserva. Si falla, la reserva queda.
+- Ingresos cuenta solo lo marcado como pagado, en la fecha en que se marcó. Lo pagado de puestos liberados va aparte. Solo lo ve la administradora.
+- El rastreo de encomiendas es público y las guías se adivinan: solo dice estado, destino y fechas, nunca personas, contenido ni valor.
 - Lo de `/api/v1/public` nunca devuelve nombres, cédulas ni teléfonos de pasajeros.
 - Un ayudante no quita pagos, libera puestos, cambia viajes ni ve las cuentas.
 - La clave de un ayudante le llega por correo, es temporal y debe cambiarla al entrar.

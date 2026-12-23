@@ -1,85 +1,101 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { fechaLarga, hora, pesos } from '../../shared/formato';
-import { Icono } from '../../shared/icono/icono';
+import { fechaCorta, fechaLarga, hora, pesos } from '../../shared/formato';
+import { Icono, NombreIcono } from '../../shared/icono/icono';
 import { Operacion } from '../../shared/operacion';
-import { SitioApi, ViajeAbierto } from '../data/sitio.api';
+import { PuntoRecogida, Rastreo, SitioApi, ViajeAbierto } from '../data/sitio.api';
+
+type Tarea = 'comprar' | 'reserva' | 'envio';
+
+const MAXIMO = 10;
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Icono, FormsModule],
-  template: `
-    <div class="pila">
-      <div>
-        <h1>¿Cuándo viajas?</h1>
-        <p class="suave">Escoge la salida, tus puestos y dónde te recogemos.</p>
-      </div>
-      @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
-      @for (v of viajes(); track v.id) {
-        <article class="tarjeta">
-          <div class="datos">
-            <h2>{{ fechaLarga(v.date) }}</h2>
-            <p>{{ v.origin ? v.origin + ' a ' : '' }}{{ v.destination }}</p>
-            <p class="suave con-icono"><app-icono nombre="reloj" [lado]="16" />{{ v.time ? 'Sale a las ' + hora(v.time) : 'Hora por confirmar' }}</p>
-          </div>
-          <div class="compra">
-            <strong>{{ pesos(v.fare) }}</strong>
-            <span class="suave">{{ libres(v) ? libres(v) + ' puestos libres' : 'Sin puestos' }}</span>
-          </div>
-          @if (libres(v)) { <a class="boton" [routerLink]="['/viaje', v.id]">Escoger puestos<app-icono nombre="seguir" /></a> }
-        </article>
-      } @empty {
-        @if (cargado()) { <p class="vacio">Por ahora no hay viajes programados. Vuelve pronto.</p> }
-      }
-
-      <section class="tarjeta pila junta">
-        <h2>¿Ya reservaste?</h2>
-        @for (c of codigos; track c) {
-          <a class="enlace" [routerLink]="['/reserva', c]">Ver la reserva {{ c }}<app-icono nombre="seguir" [lado]="18" /></a>
-        }
-        <form (ngSubmit)="consultar()">
-          <label class="campo">Código de la reserva<input name="codigo" [(ngModel)]="codigo" placeholder="VM-XXXXXXXX" autocapitalize="characters" autocomplete="off"></label>
-          <button class="boton claro" [disabled]="!codigo.trim()">Consultar</button>
-        </form>
-      </section>
-    </div>
-  `,
-  styles: `
-    article { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
-    article h2::first-letter { text-transform: uppercase; }
-    .compra { display: grid; align-content: start; justify-items: end; }
-    .compra strong { font-size: 1.3rem; color: var(--rosa); }
-    article .boton { grid-column: 1 / -1; }
-    form { display: flex; align-items: end; gap: 8px; }
-    .campo { flex: 1; }
-  `
+  imports: [FormsModule, Icono, RouterLink],
+  templateUrl: './inicio.html',
+  styleUrl: './inicio.scss'
 })
 export class Inicio {
   private readonly api = inject(SitioApi);
   private readonly router = inject(Router);
   protected readonly op = new Operacion();
+  protected readonly opEnvio = new Operacion();
+  protected readonly fechaCorta = fechaCorta;
   protected readonly fechaLarga = fechaLarga;
   protected readonly hora = hora;
   protected readonly pesos = pesos;
+  protected readonly maximo = MAXIMO;
+  protected readonly tareas: { id: Tarea; nombre: string; icono: NombreIcono }[] = [
+    { id: 'comprar', nombre: 'Viajar', icono: 'bus' },
+    { id: 'reserva', nombre: 'Mi reserva', icono: 'calendario' },
+    { id: 'envio', nombre: 'Mi envío', icono: 'paquete' }
+  ];
+  protected readonly estados = [
+    { id: 'RECEIVED', nombre: 'Recibida' },
+    { id: 'IN_TRANSIT', nombre: 'En camino' },
+    { id: 'DELIVERED', nombre: 'Entregada' }
+  ];
+
+  protected readonly tarea = signal<Tarea>('comprar');
   protected readonly viajes = signal<ViajeAbierto[]>([]);
+  protected readonly recogidas = signal<PuntoRecogida[]>([]);
   protected readonly cargado = signal(false);
+  protected readonly ruta = signal('');
+  protected readonly fecha = signal('');
+  protected readonly personas = signal(1);
+  protected readonly envio = signal<Rastreo | null>(null);
+  protected readonly paso = computed(() => this.estados.findIndex((e) => e.id === this.envio()?.status));
+
+  protected readonly rutas = computed(() => [...new Set(this.viajes().map(ruta))]);
+  protected readonly fechas = computed(() => [
+    ...new Set(this.viajes().filter((v) => !this.ruta() || ruta(v) === this.ruta()).map((v) => v.date))
+  ].sort());
+  protected readonly encontrados = computed(() =>
+    this.viajes()
+      .filter((v) => (!this.ruta() || ruta(v) === this.ruta()) && (!this.fecha() || v.date === this.fecha()))
+      .sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? '')))
+  );
   protected readonly codigos = this.api.misCodigos();
   protected codigo = '';
+  protected guia = '';
 
   constructor() {
     this.op.hacer(this.api.viajes(), (v) => {
       this.viajes.set(v);
       this.cargado.set(true);
     });
+    this.api.recogidas().subscribe({ next: (r) => this.recogidas.set(r), error: () => this.recogidas.set([]) });
   }
 
   protected libres(v: ViajeAbierto): number {
     return v.seatCount - v.takenSeats.length;
   }
 
+  protected cambiarRuta(valor: string): void {
+    this.ruta.set(valor);
+    if (!this.fechas().includes(this.fecha())) {
+      this.fecha.set('');
+    }
+  }
+
+  protected sumar(n: number): void {
+    this.personas.update((p) => Math.min(MAXIMO, Math.max(1, p + n)));
+  }
+
   protected consultar(): void {
     void this.router.navigate(['/reserva', this.codigo.trim().toUpperCase()]);
   }
+
+  /** Se puede escribir solo el numero: "12" es la guia MC-0012. */
+  protected rastrear(): void {
+    const texto = this.guia.trim();
+    this.envio.set(null);
+    this.opEnvio.hacer(this.api.rastrear(/^\d+$/.test(texto) ? 'MC-' + texto.padStart(4, '0') : texto), (e) => this.envio.set(e));
+  }
+}
+
+function ruta(v: ViajeAbierto): string {
+  return v.origin ? `${v.origin} a ${v.destination}` : v.destination;
 }

@@ -10,9 +10,10 @@ export interface Seccion {
 
 /** Lo del dia a dia va siempre a la vista. */
 export const PRINCIPALES: Seccion[] = [
+  { ruta: '/panel/inicio', nombre: 'Inicio', icono: 'inicio', ayuda: '', soloAdmin: false },
   { ruta: '/panel/viajes', nombre: 'Viajes', icono: 'bus', ayuda: '', soloAdmin: false },
   { ruta: '/panel/encomiendas', nombre: 'Encomiendas', icono: 'paquete', ayuda: '', soloAdmin: false },
-  { ruta: '/panel/cuentas', nombre: 'Cuentas', icono: 'cuentas', ayuda: '', soloAdmin: true }
+  { ruta: '/panel/cuentas', nombre: 'Ingresos', icono: 'cuentas', ayuda: '', soloAdmin: true }
 ];
 
 /** Lo que se configura una vez; en el celular queda dentro de "Más". */

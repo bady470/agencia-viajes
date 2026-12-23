@@ -11,6 +11,9 @@ public interface ParcelPort {
 
     List<Parcel> list();
 
+    /** Busca por numero de guia, sin importar mayusculas. */
+    Parcel track(String trackingCode);
+
     Parcel register(RegisterParcelCommand command);
 
     Parcel change(ChangeParcelCommand command);

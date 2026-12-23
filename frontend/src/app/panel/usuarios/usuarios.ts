@@ -16,7 +16,7 @@ import { Usuario, UsuariosApi } from './data/usuarios.api';
         <h1>Usuarios</h1>
         <button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Nuevo ayudante</button>
       </div>
-      <p class="suave">Un ayudante reserva puestos, registra encomiendas y marca pagos. No puede quitar pagos, liberar puestos, cambiar viajes ni ver las cuentas.</p>
+      <p class="suave">Un ayudante reserva puestos, registra encomiendas y marca pagos. No puede quitar pagos, liberar puestos, cambiar viajes ni ver los ingresos.</p>
       @if (aviso()) { <p class="listo" role="status">{{ aviso() }}</p> }
       @if (op.error() && !creando()) { <p class="error" role="alert">{{ op.error() }}</p> }
       @for (u of usuarios(); track u.id) {
