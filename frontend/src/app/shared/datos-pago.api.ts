@@ -40,3 +40,8 @@ export class DatosPagoApi {
     return this.http.delete<DatosPagoPublicos>('/api/v1/payment-info/qr');
   }
 }
+
+/** Si el cliente tiene a donde pagar: basta con Nequi, llave o QR. */
+export function tieneMedios(datos: DatosPagoPublicos | null): boolean {
+  return !!(datos?.nequi || datos?.key || datos?.qrVersion);
+}

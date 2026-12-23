@@ -26,29 +26,38 @@
 
     @if (pago(); as p) {
       @if (r.status === 'PENDING') {
-        <section class="tarjeta pila">
-          <h2>Cómo pagar</h2>
-          @if (p.holder) { <p>A nombre de <strong>{{ p.holder }}</strong></p> }
-          @for (m of [{ nombre: 'Nequi', valor: p.nequi }, { nombre: 'Llave', valor: p.key }]; track m.nombre) {
-            @if (m.valor) {
-              <div class="medio">
-                <div><span class="suave">{{ m.nombre }}</span><strong>{{ m.valor }}</strong></div>
-                <button type="button" class="boton claro" [attr.aria-label]="'Copiar ' + m.nombre" (click)="copiar(m.valor)">
-                  <app-icono [nombre]="copiado() === m.valor ? 'listo' : 'copiar'" />{{ copiado() === m.valor ? 'Copiado' : 'Copiar' }}
-                </button>
-              </div>
-            }
-          }
-          @if (p.qrVersion; as version) {
-            <figure>
-              <img [src]="pagos.urlQr(version)" alt="Código QR para pagar">
-              <figcaption><a class="enlace" [href]="pagos.urlQr(version)" download="qr-viajes-marta-cotera"><app-icono nombre="qr" />Guardar el QR en el celular</a></figcaption>
-            </figure>
-          }
-          @if (!p.nequi && !p.key && !p.qrVersion) { <p>Escríbenos por WhatsApp y te decimos cómo pagar.</p> }
-        </section>
-        <a class="boton whatsapp ancho" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Enviar el comprobante por WhatsApp</a>
-        <p class="suave">Cuando revisemos el pago, esta página dirá que tu viaje está confirmado. Guarda el código para volver a verla.</p>
+        @if (hayMedios()) {
+          <button type="button" class="boton ancho pagar" (click)="pagando.set(true)"><app-icono nombre="pago" [lado]="24" />Pagar {{ pesos(r.total) }}</button>
+          <p class="suave">Guarda el código para volver a esta página. Cuando revisemos el pago, aquí dirá que tu viaje está confirmado.</p>
+        } @else {
+          <a class="boton whatsapp ancho pagar" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" [lado]="24" />Preguntar cómo pagar</a>
+          <p class="suave">Te respondemos por WhatsApp a dónde enviar el pago. Guarda el código para volver a esta página.</p>
+        }
+        @if (pagando()) {
+          <app-hoja [titulo]="'Pagar ' + pesos(r.total)" (cerrar)="pagando.set(false)">
+            <div class="pila">
+              <p>Haz el pago desde Nequi o tu banco con cualquiera de estos datos.</p>
+              @if (p.holder) { <p>A nombre de <strong>{{ p.holder }}</strong></p> }
+              @for (m of [{ nombre: 'Nequi', valor: p.nequi }, { nombre: 'Llave', valor: p.key }]; track m.nombre) {
+                @if (m.valor) {
+                  <div class="medio">
+                    <div><span class="suave">{{ m.nombre }}</span><strong>{{ m.valor }}</strong></div>
+                    <button type="button" class="boton claro" [attr.aria-label]="'Copiar ' + m.nombre" (click)="copiar(m.valor)">
+                      <app-icono [nombre]="copiado() === m.valor ? 'listo' : 'copiar'" />{{ copiado() === m.valor ? 'Copiado' : 'Copiar' }}
+                    </button>
+                  </div>
+                }
+              }
+              @if (p.qrVersion; as version) {
+                <figure>
+                  <img [src]="pagos.urlQr(version)" alt="Código QR para pagar">
+                  <figcaption><a class="enlace" [href]="pagos.urlQr(version)" download="qr-viajes-marta-cotera"><app-icono nombre="qr" />Guardar el QR en el celular</a></figcaption>
+                </figure>
+              }
+              <a class="boton whatsapp ancho" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Ya pagué, enviar comprobante</a>
+            </div>
+          </app-hoja>
+        }
       } @else {
         <a class="boton whatsapp ancho" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Escribir por WhatsApp</a>
       }

@@ -17,3 +17,5 @@ dl { margin: 0; display: grid; gap: 10px;
 figure { margin: 0; text-align: center;
   img { width: min(280px, 100%); border: 1px solid var(--borde); border-radius: 12px; }
 }
+
+.pagar { min-height: 58px; font-size: 1.15rem; }

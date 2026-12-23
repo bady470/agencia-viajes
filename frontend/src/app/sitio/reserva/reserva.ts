@@ -3,8 +3,9 @@ import { Component, OnInit, computed, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
-import { DatosPagoApi, DatosPagoPublicos } from '../../shared/datos-pago.api';
+import { DatosPagoApi, DatosPagoPublicos, tieneMedios } from '../../shared/datos-pago.api';
 import { fechaLarga, hora, pesos } from '../../shared/formato';
+import { Hoja } from '../../shared/hoja/hoja';
 import { Icono } from '../../shared/icono/icono';
 import { Operacion } from '../../shared/operacion';
 import { enlaceWhatsapp } from '../../shared/whatsapp';
@@ -12,7 +13,7 @@ import { ReservaCliente, SitioApi } from '../data/sitio.api';
 
 @Component({
   selector: 'app-ver-reserva',
-  imports: [DatePipe, Icono, RouterLink],
+  imports: [DatePipe, Hoja, Icono, RouterLink],
   templateUrl: './reserva.html',
   styleUrl: './reserva.scss'
 })
@@ -27,6 +28,8 @@ export class VerReserva implements OnInit {
   protected readonly reserva = signal<ReservaCliente | null>(null);
   protected readonly pago = signal<DatosPagoPublicos | null>(null);
   protected readonly copiado = signal('');
+  protected readonly pagando = signal(false);
+  protected readonly hayMedios = computed(() => tieneMedios(this.pago()));
 
   protected readonly whatsapp = computed(() => {
     const r = this.reserva();
@@ -35,7 +38,7 @@ export class VerReserva implements OnInit {
       return '';
     }
     const texto = {
-      PENDING: `Hola, hice la reserva ${r.code} para el ${fechaLarga(r.date)}: ${puestos(r)}, por ${pesos(r.total)}. Te envío el comprobante de pago.`,
+      PENDING: `Hola, hice la reserva ${r.code} para el ${fechaLarga(r.date)}: ${puestos(r)}, por ${pesos(r.total)}. ${this.hayMedios() ? 'Te envío el comprobante de pago.' : '¿Cómo puedo pagar?'}`,
       PAID: `Hola, tengo una pregunta sobre mi reserva ${r.code} para el ${fechaLarga(r.date)}.`,
       CANCELLED: `Hola, mi reserva ${r.code} para el ${fechaLarga(r.date)} aparece cancelada. ¿Me ayudas?`
     }[r.status];
