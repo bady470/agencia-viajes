@@ -1,0 +1,19 @@
+.estado { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 14px;
+  h1 { font-size: 1.35rem; color: inherit; }
+  &.PENDING { background: var(--ambar-claro); color: var(--ambar); }
+  &.PAID { background: var(--verde); color: #fff; }
+  &.CANCELLED { background: #e9eaf2; color: var(--texto); }
+}
+dl { margin: 0; display: grid; gap: 10px;
+  div { display: flex; justify-content: space-between; gap: 16px; }
+  dt { color: var(--suave); }
+  dd { margin: 0; text-align: right; font-weight: 600; }
+  .total { font-size: 1.25rem; color: var(--rosa); }
+}
+.medio { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  div { display: grid; min-width: 0; }
+  strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+}
+figure { margin: 0; text-align: center;
+  img { width: min(280px, 100%); border: 1px solid var(--borde); border-radius: 12px; }
+}

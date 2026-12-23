@@ -1,0 +1,6 @@
+# Solo para el equipo de desarrollo. Estos valores nunca van a un servidor.
+DB_USERNAME: postgres
+DB_PASSWORD: postgres
+JWT_SECRET: c29sby1wYXJhLWRlc2Fycm9sbG8tbG9jYWwtMTIzNDU2Nzg=
+ADMIN_USERNAME: marta
+ADMIN_PASSWORD: prueba-local-2026

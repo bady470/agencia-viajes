@@ -1,0 +1,15 @@
+<nav class="no-imprimir" aria-label="Secciones">
+  <p class="marca"><img src="icono.svg" alt="" width="34" height="34">Marta Cotera</p>
+  @for (s of principales(); track s.ruta) {
+    <a [routerLink]="s.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page"><app-icono [nombre]="s.icono" [lado]="22" />{{ s.nombre }}</a>
+  }
+  <a class="mas" routerLink="/panel/mas" routerLinkActive="activa" ariaCurrentWhenActive="page"><app-icono nombre="menu" [lado]="22" />Más</a>
+  <div class="ajustes">
+    @for (s of ajustes(); track s.ruta) {
+      <a [routerLink]="s.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page"><app-icono [nombre]="s.icono" [lado]="22" />{{ s.nombre }}</a>
+    }
+    <a href="/" target="_blank"><app-icono nombre="calendario" [lado]="22" />Página de clientes</a>
+    <button type="button" (click)="auth.salir()"><app-icono nombre="salir" [lado]="22" />Salir</button>
+  </div>
+</nav>
+<main><router-outlet /></main>

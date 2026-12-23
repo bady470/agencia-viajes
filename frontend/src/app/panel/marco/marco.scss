@@ -1,0 +1,18 @@
+:host { display: block; min-height: 100dvh; }
+nav { position: fixed; inset: auto 0 0; z-index: 5; display: flex; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--borde); }
+nav a, nav button { display: grid; justify-items: center; gap: 2px; flex: 1; min-height: 54px; padding: 6px 2px; border: 0; border-radius: 10px; background: none; color: var(--suave); font-size: .82rem; font-weight: 600; text-decoration: none; }
+nav .activa { color: var(--rosa); background: var(--rosa-claro); }
+.marca, .ajustes { display: none; }
+main { max-width: 980px; margin: auto; padding: 18px 16px 90px; }
+
+@media (min-width: 860px) {
+  :host { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+  nav { position: sticky; top: 0; flex-direction: column; gap: 4px; height: 100dvh; padding: 16px 12px; border: 0; border-right: 1px solid var(--borde); overflow-y: auto; }
+  nav a, nav button { display: flex; align-items: center; flex: none; gap: 12px; width: 100%; min-height: 46px; padding: 8px 12px; font-size: .98rem; text-align: left; }
+  nav a:hover, nav button:hover { background: var(--fondo); }
+  .marca { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--rosa); font-weight: 700; }
+  .mas { display: none !important; }
+  .ajustes { display: grid; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--borde); }
+  main { width: 100%; padding: 28px 28px 40px; }
+}
+@media print { :host { display: block; } main { padding: 0; } }

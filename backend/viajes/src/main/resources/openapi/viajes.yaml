@@ -1,0 +1,1063 @@
+openapi: "3.1.0"
+info:
+  title: Viajes Marta Cotera - viajes
+  version: "0.2.0"
+security:
+  - sesion: []
+paths:
+  "/api/v1/trips":
+    get:
+      summary: Listar las salidas
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TripSummary"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      summary: Programar una salida (solo administrador)
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/TripRequest"
+      responses:
+        "201":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/accounts":
+    get:
+      summary: Cuentas de cada salida (solo administrador)
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TripAccount"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/{id}":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Ver un viaje con sus reservas
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+    put:
+      summary: Cambiar los datos (solo administrador)
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/TripRequest"
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      summary: Borrar un viaje que nunca tuvo reservas (solo administrador)
+      responses:
+        "204":
+          description: Listo
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/{tripId}/reservations":
+    parameters:
+      - name: tripId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Reservar uno o varios puestos, todos o ninguno
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/SeatsRequest"
+      responses:
+        "201":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/{tripId}/reservations/{id}/passenger":
+    parameters:
+      - name: tripId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Corregir los datos del pasajero
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/Passenger"
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/{tripId}/payments":
+    parameters:
+      - name: tripId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Marcar pagados
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              required:
+                - reservationIds
+                - method
+              properties:
+                reservationIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                method:
+                  type: string
+                  enum:
+                    - CASH
+                    - TRANSFER
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/{tripId}/voided-payments":
+    parameters:
+      - name: tripId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Quitar el pago (solo administrador)
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              required:
+                - reservationIds
+              properties:
+                reservationIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/trips/{tripId}/released-seats":
+    parameters:
+      - name: tripId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Liberar puestos (solo administrador)
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              required:
+                - reservationIds
+              properties:
+                reservationIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/boarding-points":
+    get:
+      summary: Listar los puntos de recogida
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BoardingPoint"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      summary: Crear un punto (solo administrador)
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/BoardingPointRequest"
+      responses:
+        "201":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/BoardingPoint"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/boarding-points/{id}":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Cambiar un punto (solo administrador)
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/BoardingPointRequest"
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/BoardingPoint"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      summary: "Borrar un punto; las reservas conservan su nombre (solo administrador)"
+      responses:
+        "204":
+          description: Listo
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/public/trips":
+    get:
+      summary: Viajes que se pueden reservar
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenTrip"
+  "/api/v1/public/trips/{id}":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Un viaje y sus puestos ocupados
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/OpenTrip"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/public/boarding-points":
+    get:
+      summary: Puntos de recogida para el cliente
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BoardingPoint"
+  "/api/v1/public/trips/{id}/bookings":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Reservar como cliente, hasta 10 puestos
+      security: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/SeatsRequest"
+      responses:
+        "201":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/public/bookings/{code}":
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Consultar una reserva por su codigo
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  securitySchemes:
+    sesion:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    TripRequest:
+      type: object
+      required:
+        - date
+        - time
+        - origin
+        - destination
+        - seatCount
+        - fare
+      properties:
+        date:
+          type: string
+          format: date
+        time:
+          type:
+            - string
+            - "null"
+          format: time
+        origin:
+          type: string
+        destination:
+          type: string
+        seatCount:
+          type: integer
+        fare:
+          type: integer
+    TripSummary:
+      type: object
+      required:
+        - id
+        - date
+        - time
+        - origin
+        - destination
+        - seatCount
+        - fare
+        - seatsSold
+        - seatsPaid
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type:
+            - string
+            - "null"
+          format: time
+        origin:
+          type: string
+        destination:
+          type: string
+        seatCount:
+          type: integer
+        fare:
+          type: integer
+        seatsSold:
+          type: integer
+        seatsPaid:
+          type: integer
+    TripAccount:
+      type: object
+      required:
+        - id
+        - date
+        - destination
+        - seatCount
+        - seatsSold
+        - received
+        - pending
+        - receivedFromReleased
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        destination:
+          type: string
+        seatCount:
+          type: integer
+        seatsSold:
+          type: integer
+        received:
+          type: integer
+        pending:
+          type: integer
+        receivedFromReleased:
+          type: integer
+    Trip:
+      type: object
+      required:
+        - trip
+        - reservations
+      properties:
+        trip:
+          $ref: "#/components/schemas/TripSummary"
+        reservations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reservation"
+    Reservation:
+      type: object
+      required:
+        - id
+        - bookingCode
+        - seat
+        - name
+        - document
+        - phone
+        - boardingPoint
+        - fare
+        - expiresAt
+        - payment
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingCode:
+          type: string
+        seat:
+          type: integer
+        name:
+          type: string
+        document:
+          type: string
+        phone:
+          type: string
+        boardingPoint:
+          type: string
+        fare:
+          type: integer
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        payment:
+          oneOf:
+            - $ref: "#/components/schemas/Payment"
+            - type: "null"
+    Payment:
+      type: object
+      required:
+        - method
+        - paidAt
+        - receivedBy
+      properties:
+        method:
+          type: string
+          enum:
+            - CASH
+            - TRANSFER
+        paidAt:
+          type: string
+          format: date-time
+        receivedBy:
+          type: string
+    Passenger:
+      type: object
+      properties:
+        name:
+          type: string
+        document:
+          type: string
+        phone:
+          type: string
+        boardingPoint:
+          type: string
+    SeatsRequest:
+      type: object
+      required:
+        - seats
+      properties:
+        seats:
+          type: array
+          items:
+            type: object
+            properties:
+              seat:
+                type: integer
+              name:
+                type: string
+              document:
+                type: string
+              phone:
+                type: string
+              boardingPoint:
+                type: string
+    BoardingPointRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        detail:
+          type: string
+    BoardingPoint:
+      type: object
+      required:
+        - id
+        - name
+        - detail
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        detail:
+          type: string
+    OpenTrip:
+      type: object
+      required:
+        - id
+        - date
+        - time
+        - origin
+        - destination
+        - seatCount
+        - fare
+        - takenSeats
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type:
+            - string
+            - "null"
+          format: time
+        origin:
+          type: string
+        destination:
+          type: string
+        seatCount:
+          type: integer
+        fare:
+          type: integer
+        takenSeats:
+          type: array
+          items:
+            type: integer
+    Booking:
+      type: object
+      required:
+        - code
+        - status
+        - seats
+        - total
+        - expiresAt
+        - boardingPoint
+        - date
+        - time
+        - origin
+        - destination
+      properties:
+        code:
+          type: string
+        status:
+          type: string
+          enum:
+            - PENDING
+            - PAID
+            - CANCELLED
+        seats:
+          type: array
+          items:
+            type: integer
+        total:
+          type: integer
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        boardingPoint:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type:
+            - string
+            - "null"
+          format: time
+        origin:
+          type: string
+        destination:
+          type: string
+    Problem:
+      type: object
+      properties:
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string

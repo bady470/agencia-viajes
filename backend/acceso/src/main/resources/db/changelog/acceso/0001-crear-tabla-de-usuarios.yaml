@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: acceso-0001-crear-schema
+      author: neider
+      changes:
+        - sql: {sql: CREATE SCHEMA IF NOT EXISTS acceso}
+      rollback:
+        - sql: {sql: DROP SCHEMA IF EXISTS acceso}
+  - changeSet:
+      id: acceso-0002-crear-tabla
+      author: neider
+      comment: Quien entra a la aplicacion. La clave se guarda solo como hash bcrypt.
+      changes:
+        - createTable:
+            schemaName: acceso
+            tableName: tbl_usuarios
+            columns:
+              - column: {name: id, type: uuid, constraints: {primaryKey: true, primaryKeyName: pk_usuarios}}
+              - column:
+                  name: usuario
+                  type: varchar(120)
+                  constraints: {nullable: false, unique: true, uniqueConstraintName: uq_usuarios_usuario}
+              - column: {name: nombre, type: varchar(120), constraints: {nullable: false}}
+              - column: {name: correo, type: varchar(120)}
+              - column: {name: rol, type: varchar(20), constraints: {nullable: false}}
+              - column: {name: clave_hash, type: varchar(100), constraints: {nullable: false}}
+              - column: {name: debe_cambiar_clave, type: boolean, constraints: {nullable: false}}
+              - column: {name: activo, type: boolean, constraints: {nullable: false}}
+              - column: {name: version_sesion, type: integer, constraints: {nullable: false}}
+              - column: {name: intentos_fallidos, type: integer, defaultValueNumeric: 0, constraints: {nullable: false}}
+              - column: {name: bloqueado_hasta, type: timestamptz}
+              - column: {name: creado_en, type: timestamptz, defaultValueComputed: now(), constraints: {nullable: false}}

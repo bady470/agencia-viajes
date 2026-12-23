@@ -1,0 +1,6 @@
+databaseChangeLog:
+  # Cada modulo es dueno de sus changelogs; aqui solo se incluyen.
+  - include: {file: db/changelog/acceso/acceso.changelog.yaml}
+  - include: {file: db/changelog/viajes/viajes.changelog.yaml}
+  - include: {file: db/changelog/encomiendas/encomiendas.changelog.yaml}
+  - include: {file: db/changelog/cobros/cobros.changelog.yaml}

@@ -1,0 +1,174 @@
+openapi: "3.1.0"
+info:
+  title: Viajes Marta Cotera - cobros
+  version: "0.2.0"
+security:
+  - sesion: []
+paths:
+  "/api/v1/public/payment-info":
+    get:
+      summary: A donde pagan los clientes
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PaymentInfo"
+  "/api/v1/public/payment-info/qr":
+    get:
+      summary: La imagen del QR
+      security: []
+      responses:
+        "200":
+          description: Listo
+          content:
+            "image/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: No hay QR
+  "/api/v1/payment-info":
+    put:
+      summary: Cambiar los datos de pago (solo administrador)
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              properties:
+                holder:
+                  type: string
+                nequi:
+                  type: string
+                key:
+                  type: string
+                whatsapp:
+                  type: string
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PaymentInfo"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/payment-info/qr":
+    put:
+      summary: Subir la imagen del QR (PNG, JPG o WebP, hasta 2 MB) (solo administrador)
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PaymentInfo"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+      requestBody:
+        required: true
+        content:
+          "application/octet-stream":
+            schema:
+              type: string
+              format: binary
+    delete:
+      summary: Quitar el QR (solo administrador)
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PaymentInfo"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  securitySchemes:
+    sesion:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    PaymentInfo:
+      type: object
+      required:
+        - holder
+        - nequi
+        - key
+        - whatsapp
+        - qrVersion
+      properties:
+        holder:
+          type: string
+        nequi:
+          type: string
+        key:
+          type: string
+        whatsapp:
+          type: string
+        qrVersion:
+          type:
+            - string
+            - "null"
+    Problem:
+      type: object
+      properties:
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string

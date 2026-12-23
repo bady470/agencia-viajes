@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.martacotera</groupId>
+    <artifactId>viajes-marta-cotera</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>bootstrap</artifactId>
+  <name>bootstrap</name>
+
+  <dependencies>
+    <dependency><groupId>com.martacotera</groupId><artifactId>acceso</artifactId></dependency>
+    <dependency><groupId>com.martacotera</groupId><artifactId>viajes</artifactId></dependency>
+    <dependency><groupId>com.martacotera</groupId><artifactId>encomiendas</artifactId></dependency>
+    <dependency><groupId>com.martacotera</groupId><artifactId>cobros</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-liquibase</artifactId></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>com.icegreen</groupId><artifactId>greenmail</artifactId><scope>test</scope></dependency>
+    <!-- PostgreSQL 18 real sin Docker, para las pruebas y el arranque local -->
+    <dependency><groupId>io.zonky.test</groupId><artifactId>embedded-postgres</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.zonky.test.postgres</groupId><artifactId>embedded-postgres-binaries-windows-amd64</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.zonky.test.postgres</groupId><artifactId>embedded-postgres-binaries-linux-amd64</artifactId><scope>test</scope></dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals><goal>repackage</goal></goals>
+            <configuration><mainClass>com.martacotera.bootstrap.ViajesMartaCoteraApplication</mainClass></configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

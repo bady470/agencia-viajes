@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: cobros-0001-crear-schema
+      author: neider
+      changes:
+        - sql: {sql: CREATE SCHEMA IF NOT EXISTS cobros}
+      rollback:
+        - sql: {sql: DROP SCHEMA IF EXISTS cobros}
+  - changeSet:
+      id: cobros-0002-crear-tabla
+      author: neider
+      comment: A donde pagan los clientes. Una sola fila, con el WhatsApp que el negocio ya publica en sus afiches.
+      changes:
+        - createTable:
+            schemaName: cobros
+            tableName: tbl_datos_de_pago
+            columns:
+              - column: {name: id, type: integer, constraints: {primaryKey: true, primaryKeyName: pk_datos_de_pago}}
+              - column: {name: titular, type: varchar(120), constraints: {nullable: false}}
+              - column: {name: nequi, type: varchar(10), constraints: {nullable: false}}
+              - column: {name: llave, type: varchar(120), constraints: {nullable: false}}
+              - column: {name: whatsapp, type: varchar(10), constraints: {nullable: false}}
+              - column: {name: qr_tipo, type: varchar(20)}
+              - column: {name: qr, type: bytea}
+        - sql:
+            sql: >-
+              ALTER TABLE cobros.tbl_datos_de_pago ADD CONSTRAINT ck_datos_de_pago_una_fila CHECK (id = 1)
+        - insert:
+            schemaName: cobros
+            tableName: tbl_datos_de_pago
+            columns:
+              - column: {name: id, valueNumeric: 1}
+              - column: {name: titular, value: ""}
+              - column: {name: nequi, value: ""}
+              - column: {name: llave, value: ""}
+              - column: {name: whatsapp, value: "3225252670"}

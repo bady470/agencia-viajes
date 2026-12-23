@@ -1,0 +1,88 @@
+:root {
+  --rosa: #b0124f;
+  --rosa-oscuro: #8a0c3c;
+  --rosa-claro: #fdeaf1;
+  --azul: #1d2461;
+  --amarillo: #ffd23f;
+  --texto: #23253a;
+  --suave: #5d6075;
+  --borde: #dcdee8;
+  --fondo: #f6f6fa;
+  --verde: #1b6e36;
+  --verde-claro: #dff3e5;
+  --ambar: #8a4b00;
+  --ambar-claro: #ffedc9;
+  --rojo: #a81616;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif; }
+h1, h2, h3 { margin: 0; color: var(--azul); line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 8px 18px; border: 1px solid transparent; border-radius: 10px;
+  background: var(--rosa); color: #fff; font-weight: 600; text-decoration: none;
+  &:hover:not(:disabled) { background: var(--rosa-oscuro); }
+  &.claro { background: #fff; border-color: var(--borde); color: var(--texto); }
+  &.claro:hover:not(:disabled) { background: var(--fondo); }
+  &.whatsapp { background: #0b7a43; }
+  &.peligro { background: #fff; border-color: var(--rojo); color: var(--rojo); }
+  &.ancho { width: 100%; }
+}
+.enlace { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--rosa); font-weight: 600; text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.pila.junta { gap: 8px; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 16px; }
+.cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+.con-icono { display: flex; align-items: center; gap: 8px; }
+.suave { color: var(--suave); font-size: .92rem; }
+.error { color: var(--rojo); font-weight: 600; }
+.listo { color: var(--verde); font-weight: 600; }
+.vacio { padding: 32px 0; text-align: center; color: var(--suave); }
+
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.campo {
+  display: grid; gap: 4px; align-content: start; font-size: .92rem; font-weight: 600;
+  &.ancho { grid-column: 1 / -1; }
+  small { font-weight: 400; color: var(--suave); }
+  input, select { width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid #a9acbd; border-radius: 10px; background: #fff; font-size: 16px; font-weight: 400; }
+}
+.casilla { display: flex; align-items: center; gap: 8px; min-height: 44px; input { width: 20px; height: 20px; accent-color: var(--rosa); } }
+
+.pestanas { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #e9eaf2;
+  button { flex: 1; min-height: 42px; padding: 4px 8px; border: 0; border-radius: 9px; background: none; font-weight: 600; color: var(--suave); }
+  button[aria-pressed='true'] { background: #fff; color: var(--rosa); }
+}
+
+.etiqueta { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 10px; font-size: .85rem; font-weight: 600; white-space: nowrap; background: #e6e9fb; color: var(--azul);
+  &.bien { background: var(--verde-claro); color: var(--verde); }
+  &.ojo { background: var(--ambar-claro); color: var(--ambar); }
+}
+
+.tabla { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 8px; border-bottom: 1px solid var(--borde); text-align: left; }
+th { font-size: .85rem; color: var(--suave); }
+.derecha { text-align: right; font-variant-numeric: tabular-nums; }
+
+.solo-impresion { display: none; }
+@media print {
+  body { background: #fff; font-size: 12px; }
+  .no-imprimir { display: none !important; }
+  .solo-impresion { display: revert; }
+  .tarjeta { border: 0; padding: 0; }
+}

@@ -1,0 +1,2 @@
+databaseChangeLog:
+  - include: {file: 0001-crear-tablas-de-viajes.yaml, relativeToChangelogFile: true}

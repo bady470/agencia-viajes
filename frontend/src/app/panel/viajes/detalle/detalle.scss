@@ -1,0 +1,11 @@
+h1::first-letter { text-transform: uppercase; }
+.trabajo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.panel { display: grid; gap: 10px; align-content: start; padding: 16px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; }
+/* En el celular las acciones quedan a la mano aunque el bus sea largo. */
+.panel.abierto { position: sticky; bottom: 72px; box-shadow: 0 -4px 20px rgb(20 22 50 / 15%); }
+ul { display: grid; gap: 8px; max-height: 34dvh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.enlace { text-align: left; }
+@media (min-width: 860px) {
+  .trabajo { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+  .panel, .panel.abierto { position: sticky; top: 24px; bottom: auto; box-shadow: none; }
+}

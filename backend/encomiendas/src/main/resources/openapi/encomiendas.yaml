@@ -1,0 +1,335 @@
+openapi: "3.1.0"
+info:
+  title: Viajes Marta Cotera - encomiendas
+  version: "0.2.0"
+security:
+  - sesion: []
+paths:
+  "/api/v1/parcels":
+    get:
+      summary: Listar las encomiendas
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Parcel"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      summary: Registrar una encomienda y crear su guia
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ParcelRequest"
+      responses:
+        "201":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Parcel"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/parcels/{id}":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Cambiar los datos
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ParcelRequest"
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Parcel"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Dato no valido
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/parcels/{id}/status":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Avanzar o devolver un paso
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - RECEIVED
+                    - IN_TRANSIT
+                    - DELIVERED
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Parcel"
+        "400":
+          description: Peticion mal escrita
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Choca con el estado actual
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+  "/api/v1/parcels/{id}/payment":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Marcar pagada
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Parcel"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      summary: Quitar el pago (solo administrador)
+      responses:
+        "200":
+          description: Listo
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Parcel"
+        "401":
+          description: Sin sesion
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Sin permiso
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: No existe
+          content:
+            "application/problem+json":
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  securitySchemes:
+    sesion:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ParcelRequest:
+      type: object
+      properties:
+        senderName:
+          type: string
+        senderPhone:
+          type: string
+        recipientName:
+          type: string
+        recipientPhone:
+          type: string
+        destination:
+          type: string
+        departureDate:
+          type:
+            - string
+            - "null"
+          format: date
+        description:
+          type: string
+        weightKg:
+          type:
+            - number
+            - "null"
+        price:
+          type: integer
+        paid:
+          type: boolean
+    Parcel:
+      type: object
+      required:
+        - id
+        - trackingCode
+        - registeredAt
+        - senderName
+        - senderPhone
+        - recipientName
+        - recipientPhone
+        - destination
+        - departureDate
+        - description
+        - weightKg
+        - price
+        - status
+        - paid
+        - paidTo
+        - deliveredAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        trackingCode:
+          type: string
+        registeredAt:
+          type: string
+          format: date-time
+        senderName:
+          type: string
+        senderPhone:
+          type: string
+        recipientName:
+          type: string
+        recipientPhone:
+          type: string
+        destination:
+          type: string
+        departureDate:
+          type:
+            - string
+            - "null"
+          format: date
+        description:
+          type: string
+        weightKg:
+          type:
+            - number
+            - "null"
+        price:
+          type: integer
+        status:
+          type: string
+          enum:
+            - RECEIVED
+            - IN_TRANSIT
+            - DELIVERED
+        paid:
+          type: boolean
+        paidTo:
+          type:
+            - string
+            - "null"
+        deliveredAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    Problem:
+      type: object
+      properties:
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string

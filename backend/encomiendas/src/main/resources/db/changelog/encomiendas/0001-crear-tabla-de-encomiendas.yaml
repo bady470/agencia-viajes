@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: encomiendas-0001-crear-schema
+      author: neider
+      changes:
+        - sql: {sql: CREATE SCHEMA IF NOT EXISTS encomiendas}
+      rollback:
+        - sql: {sql: DROP SCHEMA IF EXISTS encomiendas}
+  - changeSet:
+      id: encomiendas-0002-crear-tabla
+      author: neider
+      comment: Encomiendas del camion y el consecutivo de sus guias. El valor va en pesos enteros.
+      changes:
+        - createSequence: {schemaName: encomiendas, sequenceName: seq_guias, startValue: 1, incrementBy: 1}
+        - createTable:
+            schemaName: encomiendas
+            tableName: tbl_encomiendas
+            columns:
+              - column: {name: id, type: uuid, constraints: {primaryKey: true, primaryKeyName: pk_encomiendas}}
+              - column:
+                  name: guia
+                  type: varchar(20)
+                  constraints: {nullable: false, unique: true, uniqueConstraintName: uq_encomiendas_guia}
+              - column: {name: registrada_en, type: timestamptz, constraints: {nullable: false}}
+              - column: {name: envia_nombre, type: varchar(120), constraints: {nullable: false}}
+              - column: {name: envia_telefono, type: varchar(40), constraints: {nullable: false}}
+              - column: {name: recibe_nombre, type: varchar(120), constraints: {nullable: false}}
+              - column: {name: recibe_telefono, type: varchar(40), constraints: {nullable: false}}
+              - column: {name: destino, type: varchar(120), constraints: {nullable: false}}
+              - column: {name: fecha_camion, type: date, constraints: {nullable: false}}
+              - column: {name: descripcion, type: varchar(300), constraints: {nullable: false}}
+              - column: {name: peso_kg, type: "numeric(7,2)"}
+              - column: {name: valor, type: bigint, constraints: {nullable: false}}
+              - column: {name: estado, type: varchar(20), constraints: {nullable: false}}
+              - column: {name: pagada_en, type: timestamptz}
+              - column: {name: pagada_a, type: varchar(120)}
+              - column: {name: entregada_en, type: timestamptz}

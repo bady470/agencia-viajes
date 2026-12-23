@@ -1,0 +1,60 @@
+@if (reserva(); as r) {
+  <div class="pila">
+    <div class="estado" [class]="r.status">
+      <app-icono [nombre]="r.status === 'PAID' ? 'listo' : r.status === 'PENDING' ? 'reloj' : 'cerrar'" [lado]="28" />
+      <div>
+        @switch (r.status) {
+          @case ('PENDING') {
+            <h1>Falta el pago</h1>
+            @if (r.expiresAt) { <p>Te guardamos los puestos hasta el {{ r.expiresAt | date: "EEEE d 'de' MMMM, h:mm a" }}</p> }
+          }
+          @case ('PAID') { <h1>Tu viaje está confirmado</h1><p>Recibimos tu pago. ¡Buen viaje!</p> }
+          @case ('CANCELLED') { <h1>Esta reserva se canceló</h1><p>Se venció el plazo para pagar o se liberaron los puestos.</p> }
+        }
+      </div>
+    </div>
+
+    <section class="tarjeta">
+      <dl>
+        <div><dt>Código</dt><dd>{{ r.code }}</dd></div>
+        <div><dt>Viaje</dt><dd>{{ fechaLarga(r.date) }}{{ r.time ? ', ' + hora(r.time) : '' }}, {{ r.destination }}</dd></div>
+        <div><dt>{{ r.seats.length === 1 ? 'Puesto' : 'Puestos' }}</dt><dd>{{ r.seats.join(', ') }}</dd></div>
+        @if (r.boardingPoint) { <div><dt>Te recogemos en</dt><dd>{{ r.boardingPoint }}</dd></div> }
+        <div><dt>{{ r.status === 'PENDING' ? 'Total por pagar' : 'Total' }}</dt><dd class="total">{{ pesos(r.total) }}</dd></div>
+      </dl>
+    </section>
+
+    @if (pago(); as p) {
+      @if (r.status === 'PENDING') {
+        <section class="tarjeta pila">
+          <h2>Cómo pagar</h2>
+          @if (p.holder) { <p>A nombre de <strong>{{ p.holder }}</strong></p> }
+          @for (m of [{ nombre: 'Nequi', valor: p.nequi }, { nombre: 'Llave', valor: p.key }]; track m.nombre) {
+            @if (m.valor) {
+              <div class="medio">
+                <div><span class="suave">{{ m.nombre }}</span><strong>{{ m.valor }}</strong></div>
+                <button type="button" class="boton claro" [attr.aria-label]="'Copiar ' + m.nombre" (click)="copiar(m.valor)">
+                  <app-icono [nombre]="copiado() === m.valor ? 'listo' : 'copiar'" />{{ copiado() === m.valor ? 'Copiado' : 'Copiar' }}
+                </button>
+              </div>
+            }
+          }
+          @if (p.qrVersion; as version) {
+            <figure>
+              <img [src]="pagos.urlQr(version)" alt="Código QR para pagar">
+              <figcaption><a class="enlace" [href]="pagos.urlQr(version)" download="qr-viajes-marta-cotera"><app-icono nombre="qr" />Guardar el QR en el celular</a></figcaption>
+            </figure>
+          }
+          @if (!p.nequi && !p.key && !p.qrVersion) { <p>Escríbenos por WhatsApp y te decimos cómo pagar.</p> }
+        </section>
+        <a class="boton whatsapp ancho" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Enviar el comprobante por WhatsApp</a>
+        <p class="suave">Cuando revisemos el pago, esta página dirá que tu viaje está confirmado. Guarda el código para volver a verla.</p>
+      } @else {
+        <a class="boton whatsapp ancho" [href]="whatsapp()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Escribir por WhatsApp</a>
+      }
+    }
+    <a class="enlace" routerLink="/"><app-icono nombre="volver" />Ver los viajes</a>
+  </div>
+} @else if (op.error()) {
+  <div class="pila"><p class="error" role="alert">{{ op.error() }}</p><a class="boton claro" routerLink="/">Volver al inicio</a></div>
+}

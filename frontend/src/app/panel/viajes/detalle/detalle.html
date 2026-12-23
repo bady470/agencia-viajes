@@ -1,0 +1,136 @@
+<div class="pila">
+  <a class="enlace no-imprimir" routerLink="/panel/viajes"><app-icono nombre="volver" />Viajes</a>
+  @if (viaje(); as v) {
+    <div class="cabecera">
+      <div>
+        <h1>{{ fechaLarga(v.trip.date) }}</h1>
+        <p>{{ v.trip.origin ? v.trip.origin + ' a ' : '' }}{{ v.trip.destination }}{{ v.trip.time ? ', ' + hora(v.trip.time) : '' }}</p>
+        <p class="suave">{{ pesos(v.trip.fare) }} el puesto</p>
+      </div>
+      <div class="acciones no-imprimir">
+        <a class="boton claro" [href]="compartir()" target="_blank" rel="noopener"><app-icono nombre="mensaje" />Compartir</a>
+        @if (auth.esAdmin()) {
+          <button type="button" class="boton claro" (click)="abrir('viaje')"><app-icono nombre="editar" />Cambiar</button>
+          @if (!v.trip.seatsSold) { <button type="button" class="boton claro" (click)="abrir('borrar')"><app-icono nombre="borrar" />Borrar</button> }
+        }
+      </div>
+    </div>
+
+    <div class="pestanas no-imprimir" role="group" aria-label="Qué ver del viaje">
+      <button type="button" [attr.aria-pressed]="vista() === 'puestos'" (click)="vista.set('puestos')">Puestos</button>
+      <button type="button" [attr.aria-pressed]="vista() === 'pasajeros'" (click)="vista.set('pasajeros')">Pasajeros ({{ v.trip.seatsSold }})</button>
+    </div>
+    @if (op.error() && !ventana()) { <p class="error" role="alert">{{ op.error() }}</p> }
+
+    @if (vista() === 'puestos') {
+      <div class="trabajo">
+        <app-bus [puestos]="puestos()" [escogidos]="escogidos()" [leyenda]="['libre', 'por-pagar', 'pagado']" (tocar)="tocar($event)" />
+        <section class="panel" aria-live="polite" [class.abierto]="escogidos().length">
+          @if (!escogidos().length) {
+            <p class="suave">Toca uno o varios puestos para reservarlos, cobrarlos o ver de quién son.</p>
+          } @else {
+            <div class="cabecera">
+              <h2>{{ escogidos().length === 1 ? 'Puesto' : 'Puestos' }} {{ escogidos().join(', ') }}</h2>
+              <button type="button" class="enlace" (click)="escogidos.set([])">Quitar selección</button>
+            </div>
+            @if (!seleccion().length) {
+              <button type="button" class="boton ancho" (click)="abrir('reservar')">Reservar por {{ pesos(escogidos().length * v.trip.fare) }}</button>
+            } @else {
+              <ul>
+                @for (r of seleccion(); track r.id) {
+                  <li>
+                    <div class="cabecera"><strong>{{ r.seat }}. {{ r.name }}</strong><span class="etiqueta" [class.bien]="r.payment" [class.ojo]="!r.payment">{{ r.payment ? 'Pagado' : 'Por pagar' }}</span></div>
+                    @if (seleccion().length === 1) {
+                      <p class="suave">{{ pesos(r.fare) }}{{ r.document ? '. Cédula ' + r.document : '' }}{{ r.phone ? '. Celular ' + r.phone : '' }}{{ r.boardingPoint ? '. Se recoge en ' + r.boardingPoint : '' }}</p>
+                      <p class="suave">Reserva {{ r.bookingCode }}
+                        @if (r.payment; as p) { <br>{{ p.method === 'CASH' ? 'Efectivo' : 'Transferencia' }}, recibido por {{ p.receivedBy }} el {{ p.paidAt | date: 'd MMM, h:mm a' }} }
+                        @if (r.expiresAt) { <br>La hizo el cliente. Si no paga, se libera el {{ r.expiresAt | date: 'd MMM, h:mm a' }} }
+                      </p>
+                    }
+                  </li>
+                }
+              </ul>
+              @if (companeros().length) {
+                <button type="button" class="enlace" (click)="escogerReserva()"><app-icono nombre="usuarios" />Incluir el resto de la reserva: {{ numeros(companeros()) }}</button>
+              }
+              <div class="acciones">
+                @if (porPagar().length) { <button type="button" class="boton" (click)="abrir('cobrar')"><app-icono nombre="listo" />Marcar pagado {{ total(porPagar()) }}</button> }
+                @if (seleccion().length === 1) {
+                  <a class="boton claro" [href]="mensaje(seleccion()[0])" target="_blank" rel="noopener"><app-icono nombre="mensaje" />WhatsApp</a>
+                  <button type="button" class="boton claro" (click)="abrir('datos')"><app-icono nombre="editar" />Datos</button>
+                }
+                @if (auth.esAdmin()) {
+                  @if (pagadas().length) { <button type="button" class="boton claro" (click)="abrir('quitar-pago')">Quitar pago</button> }
+                  <button type="button" class="boton peligro" (click)="abrir('liberar')">Liberar</button>
+                }
+              </div>
+            }
+          }
+        </section>
+      </div>
+    } @else {
+      <div class="tarjeta">
+        <button type="button" class="boton claro no-imprimir" (click)="imprimir()" [disabled]="!v.reservations.length"><app-icono nombre="imprimir" />Imprimir la lista</button>
+        @if (v.reservations.length) {
+          <div class="tabla">
+            <table>
+              <thead><tr><th>Puesto</th><th>Pasajero</th><th>Cédula</th><th>Celular</th><th>Recoger en</th><th>Pago</th></tr></thead>
+              <tbody>
+                @for (r of v.reservations; track r.id) {
+                  <tr>
+                    <td><button type="button" class="enlace no-imprimir" [attr.aria-label]="'Ver el puesto ' + r.seat" (click)="verEnElBus(r)">{{ r.seat }}</button><span class="solo-impresion">{{ r.seat }}</span></td>
+                    <td>{{ r.name }}</td><td>{{ r.document }}</td><td>{{ r.phone }}</td><td>{{ r.boardingPoint }}</td>
+                    <td><span class="etiqueta" [class.bien]="r.payment" [class.ojo]="!r.payment">{{ r.payment ? 'Pagado' : 'Por pagar' }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else { <p class="vacio">Todavía no hay pasajeros.</p> }
+      </div>
+    }
+
+    @switch (ventana()) {
+      @case ('viaje') { <app-formulario-viaje [viaje]="v.trip" (cerrar)="ventana.set(null)" (guardado)="mostrar($event)" /> }
+      @case ('reservar') { <app-pasajeros [viaje]="v" [puestos]="escogidos()" (cerrar)="ventana.set(null)" (guardado)="mostrar($event)" /> }
+      @case ('datos') { <app-pasajeros [viaje]="v" [puestos]="escogidos()" [reserva]="seleccion()[0]" (cerrar)="ventana.set(null)" (guardado)="mostrar($event)" /> }
+      @case ('cobrar') {
+        <app-hoja [titulo]="'Recibiste ' + total(porPagar())" (cerrar)="ventana.set(null)">
+          <div class="pila">
+            <p>Se marca como pagado: {{ numeros(porPagar()) }}. ¿Cómo te pagaron?</p>
+            @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+            <div class="acciones"><button type="button" class="boton" [disabled]="op.ocupada()" (click)="cobrar('CASH')">Efectivo</button><button type="button" class="boton" [disabled]="op.ocupada()" (click)="cobrar('TRANSFER')">Nequi, llave o QR</button></div>
+          </div>
+        </app-hoja>
+      }
+      @case ('quitar-pago') {
+        <app-hoja titulo="¿Quitar el pago?" (cerrar)="ventana.set(null)">
+          <div class="pila">
+            <p>Vuelve a quedar por pagar: {{ numeros(pagadas()) }}, {{ total(pagadas()) }}. Úsalo si lo marcaste por error.</p>
+            @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+            <div class="acciones"><button type="button" class="boton" [disabled]="op.ocupada()" (click)="quitarPago()">Quitar pago</button><button type="button" class="boton claro" (click)="ventana.set(null)">Cancelar</button></div>
+          </div>
+        </app-hoja>
+      }
+      @case ('liberar') {
+        <app-hoja titulo="¿Liberar los puestos?" (cerrar)="ventana.set(null)">
+          <div class="pila">
+            <p>Otra persona podrá reservar: {{ numeros(seleccion()) }}.</p>
+            @if (pagadas().length) { <p class="error">Ya pagaron {{ total(pagadas()) }}. Acuerda con el cliente si se lo devuelves; en Cuentas queda anotado.</p> }
+            @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+            <div class="acciones"><button type="button" class="boton peligro" [disabled]="op.ocupada()" (click)="liberar()">Liberar</button><button type="button" class="boton claro" (click)="ventana.set(null)">Cancelar</button></div>
+          </div>
+        </app-hoja>
+      }
+      @case ('borrar') {
+        <app-hoja titulo="¿Borrar este viaje?" (cerrar)="ventana.set(null)">
+          <div class="pila">
+            <p>Los clientes dejarán de verlo. No se puede deshacer.</p>
+            @if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+            <div class="acciones"><button type="button" class="boton peligro" [disabled]="op.ocupada()" (click)="borrar()">Borrar viaje</button><button type="button" class="boton claro" (click)="ventana.set(null)">Cancelar</button></div>
+          </div>
+        </app-hoja>
+      }
+    }
+  } @else if (op.error()) { <p class="error" role="alert">{{ op.error() }}</p> }
+</div>
